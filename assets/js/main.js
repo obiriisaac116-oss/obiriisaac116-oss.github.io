@@ -71,7 +71,13 @@ if (menu) {
   document.querySelectorAll('.nav__links a, .mobile-menu__links a').forEach(function (a) {
     try {
       var href = new URL(a.href).pathname.replace(/\/$/, '') || '/index.html';
-      if (href === path) a.classList.add('nav-current');
+      // Exact match (root-level pages) OR subpage belonging to this section
+      // e.g. /projects/job-card-system.html starts with /projects
+      var hrefBase = href.replace(/\.html$/, '');
+      var pathBase = path.replace(/\.html$/, '');
+      var isExact = href === path;
+      var isParent = hrefBase !== '/index' && pathBase.startsWith(hrefBase + '/');
+      if (isExact || isParent) a.classList.add('nav-current');
     } catch (e) {}
   });
 })();

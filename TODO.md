@@ -4,6 +4,16 @@ This file lists every `[PLACEHOLDER]` in the site. Update each one before launch
 
 ---
 
+## ⛔ BLOCKING — Site will not work correctly without these
+
+| Item | File | What to do |
+|---|---|---|
+| **Formspree ID** | `contact.html` | Sign up at https://formspree.io, create a form, replace `[FORMSPREE_ID]` in `<form action="https://formspree.io/f/[FORMSPREE_ID]">` with the real ID (e.g. `xyzabcde`). The contact form cannot submit without this. |
+| **CV PDF** | `assets/cv/Hysterical-CV.pdf` | Create your CV as a PDF and place it at this path. The Download CV buttons on `index.html` and `cv.html` will 404 until this file exists. |
+| **OG image** | `assets/img/og-image.png` | Create a 1200×630px banner image (or screenshot) and save it here. All pages reference `og:image` pointing to this path; social previews will show no image until it exists. |
+
+---
+
 ## Personal details
 
 | Placeholder | File(s) | Element |
@@ -126,6 +136,8 @@ This file lists every `[PLACEHOLDER]` in the site. Update each one before launch
 | Placeholder | File | Element |
 |---|---|---|
 | `[FORMSPREE_ID]` | `contact.html` | `<form action="https://formspree.io/f/[FORMSPREE_ID]">` |
+
+**⛔ This is a launch blocker — see the BLOCKING section above.**
 
 **To set up Formspree:**
 1. Go to https://formspree.io and create a free account.
