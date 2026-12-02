@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>Installing Arch Linux with a Ventoy USB | Hysterical</title>
+  <meta name="description" content="Step-by-step guide to installing Arch Linux using a Ventoy USB, including fixing Wi-Fi mid-install.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/blog/arch-linux-ventoy.html">
+  <meta property="og:title" content="Installing Arch Linux with a Ventoy USB | Hysterical">
+  <meta property="og:description" content="Step-by-step guide to installing Arch Linux using a Ventoy USB, including fixing Wi-Fi mid-install.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/blog/arch-linux-ventoy.html">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="../index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="../about.html">About</a></li>
+      <li><a href="../projects.html">Projects</a></li>
+      <li><a href="../study-tools.html">Study tools</a></li>
+      <li><a href="../blog.html">Blog</a></li>
+      <li><a href="../uses.html">Uses</a></li>
+      <li><a href="../cv.html">CV</a></li>
+      <li><a href="../contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="../about.html">About</a></li>
+    <li><a href="../projects.html">Projects</a></li>
+    <li><a href="../study-tools.html">Study tools</a></li>
+    <li><a href="../blog.html">Blog</a></li>
+    <li><a href="../uses.html">Uses</a></li>
+    <li><a href="../cv.html">CV</a></li>
+    <li><a href="../contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+  <div class="post-wrapper container">
+
+    <a href="../blog.html" class="back-link">← All posts</a>
+
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+      <span class="pill">Linux</span>
+      <span class="text-muted">[DATE PLACEHOLDER]</span>
+    </div>
+
+    <h1>Installing Arch Linux with a Ventoy USB</h1>
+    <p class="lead" style="margin-top:16px;">[PLACEHOLDER — intro paragraph summarising the post and what the reader will learn.]</p>
+
+    <!-- Cover panel -->
+    <div class="thumb thumb--teal cover-panel">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </div>
+
+    <!-- Two-column: article + TOC -->
+    <div class="post-layout">
+
+      <article class="post-body">
+
+        <h2 id="intro">Introduction</h2>
+        <p>[PLACEHOLDER — introduce why you installed Arch Linux and what machine you used (HP EliteBook 745 G6).]</p>
+
+        <h2 id="prepare">Preparing the USB</h2>
+        <p>[PLACEHOLDER — explain how you set up Ventoy on the USB, downloaded the Arch Linux ISO, and copied it to the Ventoy drive.]</p>
+        <ul>
+          <li>[PLACEHOLDER — step 1 of USB prep]</li>
+          <li>[PLACEHOLDER — step 2 of USB prep]</li>
+          <li>[PLACEHOLDER — step 3 of USB prep]</li>
+        </ul>
+
+        <h2 id="boot">Booting the installer</h2>
+        <p>[PLACEHOLDER — describe how you booted from the Ventoy USB, chose the Arch ISO, and reached the live environment.]</p>
+
+        <h2 id="connect">Connecting to Wi-Fi</h2>
+        <p>The built-in Wi-Fi adapter did not work in the live environment. I switched to my phone's hotspot and connected using <code>iwctl</code>:</p>
+
+        <div class="code-block">
+          <div class="code-block__header">
+            <span>bash</span>
+            <button class="btn-copy" data-copy-target="code-wifi" aria-label="Copy code">Copy</button>
+          </div>
+          <pre><code id="code-wifi">iwctl
+station wlan0 scan
+station wlan0 connect "YOUR-HOTSPOT"</code></pre>
+        </div>
+
+        <div class="tip-box">
+          <strong>Tip:</strong> Replace <code>YOUR-HOTSPOT</code> with the exact name of your phone's hotspot, including any spaces or capital letters.
+        </div>
+
+        <h2 id="install">Running the installation</h2>
+        <p>[PLACEHOLDER — walk through the main installation steps: partitioning, formatting, mounting, pacstrap, genfstab, chroot, timezone, locale, bootloader.]</p>
+        <ul>
+          <li>[PLACEHOLDER — partitioning step]</li>
+          <li>[PLACEHOLDER — base installation with pacstrap]</li>
+          <li>[PLACEHOLDER — configuring the system inside chroot]</li>
+          <li>[PLACEHOLDER — installing and configuring GRUB or systemd-boot]</li>
+        </ul>
+
+        <h2 id="tips">Tips and gotchas</h2>
+        <p>[PLACEHOLDER — list things that surprised you or could trip up someone doing this for the first time.]</p>
+        <ul>
+          <li>[PLACEHOLDER — gotcha 1]</li>
+          <li>[PLACEHOLDER — gotcha 2]</li>
+          <li>[PLACEHOLDER — gotcha 3]</li>
+        </ul>
+
+      </article>
+
+      <!-- TOC aside -->
+      <aside class="toc">
+        <strong>On this page</strong>
+        <nav aria-label="Table of contents">
+          <ul>
+            <li><a href="#intro">Introduction</a></li>
+            <li><a href="#prepare">Preparing the USB</a></li>
+            <li><a href="#boot">Booting the installer</a></li>
+            <li><a href="#connect">Connecting to Wi-Fi</a></li>
+            <li><a href="#install">Running the installation</a></li>
+            <li><a href="#tips">Tips and gotchas</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+    </div>
+
+    <!-- Share row -->
+    <div class="share-row">
+      <button class="btn-secondary" id="copyLink" aria-label="Copy page link">Copy link</button>
+      <a href="https://wa.me/?text=Installing%20Arch%20Linux%20with%20a%20Ventoy%20USB%20https://obiriisaac116-oss.github.io/blog/arch-linux-ventoy.html" class="btn-secondary" target="_blank" rel="noopener">Share on WhatsApp</a>
+      <a href="https://x.com/intent/tweet?url=https://obiriisaac116-oss.github.io/blog/arch-linux-ventoy.html&text=Installing+Arch+Linux+with+a+Ventoy+USB" class="btn-secondary" target="_blank" rel="noopener">Share on X</a>
+    </div>
+
+    <!-- Author box -->
+    <div class="author-box card">
+      <div class="avatar">H</div>
+      <div>
+        <strong>Written by Hysterical</strong>
+        <p class="text-muted">Student developer at Takoradi Technical University.</p>
+      </div>
+    </div>
+
+    <!-- Keep reading -->
+    <div class="keep-reading">
+      <h2>Keep reading</h2>
+      <div class="post-grid" style="grid-template-columns:repeat(2,1fr); margin-top:24px;">
+
+        <article class="card post-card">
+          <div class="thumb thumb--blue">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="post-card__body">
+            <span class="pill">Databases</span>
+            <span class="text-muted">[DATE PLACEHOLDER]</span>
+            <h3>Drawing an ERD in Crow's Foot notation</h3>
+            <a href="#" class="link-arrow">Read post →</a>
+          </div>
+        </article>
+
+        <article class="card post-card">
+          <div class="thumb thumb--purple">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="post-card__body">
+            <span class="pill">Java</span>
+            <span class="text-muted">[DATE PLACEHOLDER]</span>
+            <h3>Learning Java one concept at a time</h3>
+            <a href="#" class="link-arrow">Read post →</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

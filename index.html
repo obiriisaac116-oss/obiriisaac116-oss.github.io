@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>Hi, I'm Hysterical | Hysterical</title>
+  <meta name="description" content="Student developer at TTU building web apps that solve real problems.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/">
+  <meta property="og:title" content="Hi, I'm Hysterical | Hysterical">
+  <meta property="og:description" content="Student developer at TTU building web apps that solve real problems.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="study-tools.html">Study tools</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="uses.html">Uses</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="about.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="study-tools.html">Study tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="uses.html">Uses</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__inner container">
+      <div class="hero__text">
+        <span class="pill">Takoradi, Ghana · TTU</span>
+        <h1>Hi, I'm Hysterical.<br>I build useful software.</h1>
+        <p>Student at Takoradi Technical University. I design and build web apps that solve real problems, from a symptom checker to a repair booking system.</p>
+        <div class="hero__btns">
+          <a href="projects.html" class="btn-primary">View projects</a>
+          <a href="assets/cv/Hysterical-CV.pdf" class="btn-secondary" download>Download CV</a>
+        </div>
+      </div>
+      <div class="hero__card card">
+        <div class="avatar avatar--lg">H</div>
+        <strong>Hysterical</strong>
+        <span class="text-muted">Student developer</span>
+        <div class="chip-row" style="justify-content:center; margin-top:4px;">
+          <span class="pill">Java</span>
+          <span class="pill">Linux</span>
+          <span class="pill">Git</span>
+          <span class="pill">Web apps</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured projects -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured projects</h2>
+        <a href="projects.html" class="link-arrow">All projects →</a>
+      </div>
+      <div class="projects-grid">
+
+        <article class="card">
+          <div class="thumb thumb--teal">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="card__body">
+            <h3>Job card system</h3>
+            <p>A digital repair-booking system for a maintenance workshop.</p>
+            <a href="projects/job-card-system.html" class="link-arrow">View case study →</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb thumb--purple">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="card__body">
+            <h3>HealthAssist</h3>
+            <p>A symptom checker that suggests possible causes.</p>
+            <a href="#" class="link-arrow">View case study →</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="thumb thumb--amber">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="card__body">
+            <h3>Past questions hub</h3>
+            <p>A searchable archive of past exam questions.</p>
+            <a href="#" class="link-arrow">View case study →</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest posts -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-header">
+        <h2>Latest posts</h2>
+        <a href="blog.html" class="link-arrow">All posts →</a>
+      </div>
+      <div class="projects-grid">
+
+        <article class="card post-card">
+          <div class="thumb thumb--teal">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="post-card__body">
+            <span class="pill">Linux</span>
+            <h3>Installing Arch Linux with a Ventoy USB</h3>
+            <a href="blog/arch-linux-ventoy.html" class="link-arrow">Read post →</a>
+          </div>
+        </article>
+
+        <article class="card post-card">
+          <div class="thumb thumb--blue">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="post-card__body">
+            <span class="pill">Databases</span>
+            <h3>Drawing an ERD in Crow's Foot notation</h3>
+            <a href="#" class="link-arrow">Read post →</a>
+          </div>
+        </article>
+
+        <article class="card post-card">
+          <div class="thumb thumb--purple">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+          <div class="post-card__body">
+            <span class="pill">Java</span>
+            <h3>Learning Java one concept at a time</h3>
+            <a href="#" class="link-arrow">Read post →</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- What people say -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">What people say</h2>
+      <div class="projects-grid">
+
+        <figure class="quote-card card">
+          <blockquote>"[PLACEHOLDER — quote from lecturer]"</blockquote>
+          <figcaption>
+            <div class="avatar">L</div>
+            <div>
+              <strong>[NAME]</strong>
+              <div class="text-muted">Lecturer, TTU</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="quote-card card">
+          <blockquote>"[PLACEHOLDER — quote from supervisor]"</blockquote>
+          <figcaption>
+            <div class="avatar">S</div>
+            <div>
+              <strong>[NAME]</strong>
+              <div class="text-muted">Supervisor</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="quote-card card">
+          <blockquote>"[PLACEHOLDER — quote from classmate]"</blockquote>
+          <figcaption>
+            <div class="avatar">C</div>
+            <div>
+              <strong>[NAME]</strong>
+              <div class="text-muted">Classmate, TTU</div>
+            </div>
+          </figcaption>
+        </figure>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="cta-block">
+        <h2>Let's build something useful.</h2>
+        <p>Have an idea, a project or an opportunity? I'd like to hear about it.</p>
+        <a href="contact.html" class="btn-primary">Email me</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

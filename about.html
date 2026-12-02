@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>About | Hysterical</title>
+  <meta name="description" content="Learn about Hysterical, a student developer at Takoradi Technical University.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/about.html">
+  <meta property="og:title" content="About | Hysterical">
+  <meta property="og:description" content="Learn about Hysterical, a student developer at Takoradi Technical University.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/about.html">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="study-tools.html">Study tools</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="uses.html">Uses</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="about.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="study-tools.html">Study tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="uses.html">Uses</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- Intro -->
+  <section class="section">
+    <div class="container about-intro">
+      <div class="portrait">H</div>
+      <div class="about-intro__text">
+        <h1>About me</h1>
+        <p>[PLACEHOLDER — one-line intro sentence]</p>
+        <div class="btn-row">
+          <a href="cv.html" class="btn-primary">View my CV</a>
+          <a href="contact.html" class="btn-secondary">Get in touch</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My story -->
+  <section class="section" style="padding-top:0;">
+    <div class="container" style="max-width:720px; margin-left:0; padding-left:var(--pad-x);">
+      <h2 style="margin-bottom:24px;">My story</h2>
+      <p style="margin-bottom:16px;">[YOUR STORY — first paragraph] [PLACEHOLDER]</p>
+      <p>[YOUR STORY — second paragraph] [PLACEHOLDER]</p>
+    </div>
+  </section>
+
+  <!-- What I care about -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">What I care about</h2>
+      <div class="projects-grid">
+        <div class="card" style="padding:24px;">
+          <h3 style="margin-bottom:12px;">Solve real problems</h3>
+          <p>I want the things I build to actually help people, not just look impressive in a portfolio.</p>
+        </div>
+        <div class="card" style="padding:24px;">
+          <h3 style="margin-bottom:12px;">Keep it simple</h3>
+          <p>Simple code is easier to understand, easier to fix, and easier to build on.</p>
+        </div>
+        <div class="card" style="padding:24px;">
+          <h3 style="margin-bottom:12px;">Keep learning</h3>
+          <p>There is always something new to understand, whether it's a concept, a tool, or a better way to approach a problem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right now -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">Right now</h2>
+      <div class="right-now-grid">
+        <div class="right-now-item card">
+          <span class="label">Learning</span>
+          <p>Java and database design</p>
+        </div>
+        <div class="right-now-item card">
+          <span class="label">Building</span>
+          <p>This personal website</p>
+        </div>
+        <div class="right-now-item card">
+          <span class="label">Exploring</span>
+          <p>[PLACEHOLDER]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problems I've run into -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">Problems I've run into</h2>
+      <div class="projects-grid">
+
+        <div class="card problem-card">
+          <p class="label">The challenge</p>
+          <p>Wi-Fi did not work during the Arch Linux install.</p>
+          <p class="label" style="margin-top:12px;">What I did</p>
+          <p>I connected through my phone's hotspot and carried on.</p>
+        </div>
+
+        <div class="card problem-card">
+          <p class="label">The challenge</p>
+          <p>[PLACEHOLDER — challenge 2]</p>
+          <p class="label" style="margin-top:12px;">What I did</p>
+          <p>[PLACEHOLDER — solution 2]</p>
+        </div>
+
+        <div class="card problem-card">
+          <p class="label">The challenge</p>
+          <p>[PLACEHOLDER — challenge 3]</p>
+          <p class="label" style="margin-top:12px;">What I did</p>
+          <p>[PLACEHOLDER — solution 3]</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- People who helped -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">People who helped me grow</h2>
+      <div class="people-grid">
+
+        <div class="card people-card">
+          <div class="avatar">L</div>
+          <strong>[NAME]</strong>
+          <span class="text-muted">Lecturer, TTU</span>
+          <p>[PLACEHOLDER — one line about how they helped]</p>
+        </div>
+
+        <div class="card people-card">
+          <div class="avatar">S</div>
+          <strong>[NAME]</strong>
+          <span class="text-muted">Supervisor</span>
+          <p>[PLACEHOLDER — one line about how they helped]</p>
+        </div>
+
+        <div class="card people-card">
+          <div class="avatar">C</div>
+          <strong>[NAME]</strong>
+          <span class="text-muted">Classmate, TTU</span>
+          <p>[PLACEHOLDER — one line about how they helped]</p>
+        </div>
+
+        <div class="card people-card">
+          <div class="avatar">F</div>
+          <strong>[NAME]</strong>
+          <span class="text-muted">Family</span>
+          <p>[PLACEHOLDER — one line about how they helped]</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Find me online -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <h2 style="margin-bottom:32px;">Find me online</h2>
+      <div class="social-grid">
+        <a href="https://github.com/obiriisaac116-oss" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">GitHub</span>
+          <span class="social-card__handle">@obiriisaac116-oss</span>
+        </a>
+        <a href="#" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">LinkedIn</span>
+          <span class="social-card__handle">[PLACEHOLDER handle]</span>
+        </a>
+        <a href="#" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">X</span>
+          <span class="social-card__handle">[PLACEHOLDER]</span>
+        </a>
+        <a href="#" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">Instagram</span>
+          <span class="social-card__handle">[PLACEHOLDER]</span>
+        </a>
+        <a href="#" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">YouTube</span>
+          <span class="social-card__handle">[PLACEHOLDER]</span>
+        </a>
+        <a href="#" class="card social-card" target="_blank" rel="noopener">
+          <span class="social-card__platform">WhatsApp</span>
+          <span class="social-card__handle">[PLACEHOLDER number]</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

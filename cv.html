@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>CV | Hysterical</title>
+  <meta name="description" content="Curriculum vitae of Hysterical, student developer at Takoradi Technical University.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/cv.html">
+  <meta property="og:title" content="CV | Hysterical">
+  <meta property="og:description" content="Curriculum vitae of Hysterical, student developer at Takoradi Technical University.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/cv.html">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style media="print">
+    .nav, .footer, .cv-header .btn-row { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .cv-sheet { box-shadow: none; border: none; max-width: 100%; }
+    a { color: #000; text-decoration: underline; }
+    .pill { border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="study-tools.html">Study tools</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="uses.html">Uses</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="about.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="study-tools.html">Study tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="uses.html">Uses</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="cv-header container">
+    <h1>Curriculum Vitae</h1>
+    <div class="btn-row">
+      <a href="assets/cv/Hysterical-CV.pdf" class="btn-primary" download>Download PDF</a>
+      <button class="btn-secondary" onclick="window.print()">Print</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="cv-sheet card">
+
+      <div class="cv-left">
+        <div>
+          <h2>Hysterical</h2>
+          <p class="text-muted" style="font-size:16px; margin-top:4px;">Student Developer</p>
+        </div>
+
+        <div>
+          <h3>Summary</h3>
+          <p>[PLACEHOLDER — 2–3 sentence professional summary describing your skills, goals, and what you are studying.]</p>
+        </div>
+
+        <div>
+          <h3>Education</h3>
+          <div class="cv-entry">
+            <strong>Takoradi Technical University</strong>
+            <span class="text-muted">[PROGRAMME] [PLACEHOLDER]</span>
+            <span class="text-muted">[YEARS] [PLACEHOLDER]</span>
+            <p>Coursework: Web Development, Database Design, Geomorphology, Management Principles, Critical Thinking.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3>Experience</h3>
+          <div class="cv-entry">
+            <strong>Industrial Attachment — Technical Department</strong>
+            <span class="text-muted">2026 · [COMPANY] [PLACEHOLDER]</span>
+            <p>Built internal tools including the job card system — a digital repair-booking system with an approval workflow and notifications.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3>Selected projects</h3>
+          <ul class="cv-projects">
+            <li><a href="projects/job-card-system.html">Job Card System</a> — digital repair booking system</li>
+            <li><a href="#">HealthAssist</a> — symptom-checker web app</li>
+            <li><a href="#">Past Questions Hub</a> — exam question archive</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cv-right">
+        <div>
+          <h3>Contact</h3>
+          <ul class="cv-contact">
+            <li>[YOUR EMAIL] [PLACEHOLDER]</li>
+            <li>[YOUR NUMBER] [PLACEHOLDER]</li>
+            <li>Takoradi, Ghana</li>
+            <li><a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">github.com/obiriisaac116-oss</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Skills</h3>
+          <div class="chip-row" style="flex-wrap:wrap;">
+            <span class="pill">Java</span>
+            <span class="pill">Web apps</span>
+            <span class="pill">Databases</span>
+            <span class="pill">Linux</span>
+            <span class="pill">Git</span>
+          </div>
+        </div>
+
+        <div>
+          <h3>Languages</h3>
+          <p>[PLACEHOLDER]</p>
+        </div>
+
+        <div>
+          <h3>Certifications</h3>
+          <p>[PLACEHOLDER]</p>
+        </div>
+
+        <div>
+          <h3>References</h3>
+          <p>Available on request.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

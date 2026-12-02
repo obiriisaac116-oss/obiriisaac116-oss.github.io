@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>Study Tools | Hysterical</title>
+  <meta name="description" content="Free interactive quizzes to help TTU students pass their exams.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/study-tools.html">
+  <meta property="og:title" content="Study Tools | Hysterical">
+  <meta property="og:description" content="Free interactive quizzes to help TTU students pass their exams.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/study-tools.html">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="study-tools.html">Study tools</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="uses.html">Uses</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="about.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="study-tools.html">Study tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="uses.html">Uses</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="page-header container">
+    <h1>Quizzes to help you pass</h1>
+    <p>Free multiple-choice quizzes built for TTU courses. No sign-up needed.</p>
+  </div>
+
+  <div class="container">
+    <label for="quizSearch" class="sr-only">Search quizzes</label>
+    <input type="search" id="quizSearch" class="search-input" placeholder="Search quizzes…" aria-label="Search quizzes">
+  </div>
+
+  <div class="container quiz-grid" id="quizGrid">
+
+    <article class="card quiz-card" data-name="dptm 105 principles of management">
+      <div class="card__body">
+        <h3>DPTM 105 — Principles of Management</h3>
+        <p>Interactive multiple-choice quiz with instant marking.</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+    <article class="card quiz-card" data-name="ugrc 150 critical thinking practical reasoning">
+      <div class="card__body">
+        <h3>UGRC 150 — Critical Thinking and Practical Reasoning</h3>
+        <p>Interactive multiple-choice quiz with instant marking.</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+    <article class="card quiz-card" data-name="geod 212 geomorphology">
+      <div class="card__body">
+        <h3>GEOD 212 — Geomorphology</h3>
+        <p>Interactive multiple-choice quiz with instant marking.</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+    <article class="card quiz-card" data-name="bitd 335 database design">
+      <div class="card__body">
+        <h3>BITD 335 — Database Design</h3>
+        <p>Interactive multiple-choice quiz with instant marking.</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+    <article class="card quiz-card" data-name="java programming">
+      <div class="card__body">
+        <h3>Java Programming</h3>
+        <p>Interactive multiple-choice quiz with instant marking.</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+    <article class="card quiz-card" data-name="placeholder">
+      <div class="card__body">
+        <h3>[PLACEHOLDER COURSE]</h3>
+        <p>[PLACEHOLDER DESCRIPTION]</p>
+        <a href="#" class="btn-primary" style="margin-top:8px;">Start quiz</a>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="features-row container">
+    <div class="feature-item">
+      <strong>Instant marking</strong>
+      <p>See your score as soon as you finish.</p>
+    </div>
+    <div class="feature-item">
+      <strong>Works on your phone</strong>
+      <p>Designed for small screens from the start.</p>
+    </div>
+    <div class="feature-item">
+      <strong>Free for students</strong>
+      <p>No sign-up, no payment, just open and study.</p>
+    </div>
+  </div>
+
+  <div class="container" style="padding-bottom:72px;">
+    <div class="cta-block">
+      <h2>Need a quiz for your course?</h2>
+      <p>Tell me which course and I'll add it.</p>
+      <a href="contact.html" class="btn-primary">Request a quiz</a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

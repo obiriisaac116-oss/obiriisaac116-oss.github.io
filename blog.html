@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <title>Blog | Hysterical</title>
+  <meta name="description" content="Notes on Linux, databases, Java and tools from a student developer.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/blog.html">
+  <meta property="og:title" content="Blog | Hysterical">
+  <meta property="og:description" content="Notes on Linux, databases, Java and tools from a student developer.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://obiriisaac116-oss.github.io/blog.html">
+  <meta property="og:site_name" content="Hysterical">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6E56'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='700' fill='white'>H</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+    <a href="index.html" class="nav__logo">Hysterical</a>
+    <ul class="nav__links" role="list">
+      <li><a href="about.html">About</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="study-tools.html">Study tools</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="uses.html">Uses</a></li>
+      <li><a href="cv.html">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav__actions">
+      <span class="pill pill--green" aria-label="Employment status">Open to internships</span>
+      <button class="btn-theme" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+    </div>
+    <button class="nav__burger" id="menuOpen" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog" aria-label="Navigation menu">
+  <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">Close</button>
+  <ul class="mobile-menu__links" role="list">
+    <li><a href="about.html">About</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="study-tools.html">Study tools</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="uses.html">Uses</a></li>
+    <li><a href="cv.html">CV</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-menu__footer">
+    <span class="pill pill--green">Open to internships</span>
+    <button class="btn-theme" id="themeToggleMobile" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</div>
+
+<main>
+
+  <div class="page-header container">
+    <h1>What I'm learning</h1>
+    <p>Notes on Linux, databases, Java, and tools — written as I go.</p>
+  </div>
+
+  <div class="chip-row container" id="blogFilters">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="linux">Linux</button>
+    <button class="chip" data-filter="databases">Databases</button>
+    <button class="chip" data-filter="java">Java</button>
+    <button class="chip" data-filter="tools">Tools</button>
+  </div>
+
+  <!-- Featured post -->
+  <div class="container">
+    <article class="card featured-post" data-category="linux">
+      <div class="thumb thumb--teal featured-post__thumb">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="featured-post__text">
+        <span class="pill">Linux</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h2>Installing Arch Linux with a Ventoy USB</h2>
+        <p>A step-by-step account of installing Arch Linux on my HP EliteBook using a Ventoy USB — including fixing the Wi-Fi problem mid-install.</p>
+        <a href="blog/arch-linux-ventoy.html" class="btn-primary" style="align-self:flex-start; margin-top:8px;">Read post</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Post grid -->
+  <div class="container post-grid" style="margin-block:32px;" id="postGrid">
+
+    <article class="card post-card" data-category="linux">
+      <div class="thumb thumb--teal">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="post-card__body">
+        <span class="pill">Linux</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h3>Installing Arch Linux with a Ventoy USB</h3>
+        <p>How I installed Arch Linux on my EliteBook and solved the Wi-Fi problem mid-install.</p>
+        <a href="blog/arch-linux-ventoy.html" class="link-arrow">Read post →</a>
+      </div>
+    </article>
+
+    <article class="card post-card" data-category="databases">
+      <div class="thumb thumb--blue">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="post-card__body">
+        <span class="pill">Databases</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h3>Drawing an ERD in Crow's Foot notation</h3>
+        <p>Notes from my database design coursework on entity-relationship diagrams.</p>
+        <a href="#" class="link-arrow">Read post →</a>
+      </div>
+    </article>
+
+    <article class="card post-card" data-category="java">
+      <div class="thumb thumb--purple">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="post-card__body">
+        <span class="pill">Java</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h3>Learning Java one concept at a time</h3>
+        <p>How I'm approaching Java — by building small things and understanding them fully.</p>
+        <a href="#" class="link-arrow">Read post →</a>
+      </div>
+    </article>
+
+    <article class="card post-card" data-category="tools" hidden>
+      <div class="thumb thumb--gray">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="post-card__body">
+        <span class="pill">[PLACEHOLDER TOPIC]</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h3>[PLACEHOLDER TITLE]</h3>
+        <p>[PLACEHOLDER — one-line summary of this post.]</p>
+        <a href="#" class="link-arrow">Read post →</a>
+      </div>
+    </article>
+
+    <article class="card post-card" data-category="linux" hidden>
+      <div class="thumb thumb--teal">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+      <div class="post-card__body">
+        <span class="pill">[PLACEHOLDER TOPIC]</span>
+        <span class="text-muted">[DATE PLACEHOLDER]</span>
+        <h3>[PLACEHOLDER TITLE 2]</h3>
+        <p>[PLACEHOLDER — one-line summary of this post.]</p>
+        <a href="#" class="link-arrow">Read post →</a>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="container" style="text-align:center; margin-top:32px; padding-bottom:72px;">
+    <button class="btn-secondary" id="loadMorePosts">Load more posts</button>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <span class="footer__copy">© <span class="footer-year"></span> Hysterical</span>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
+      <a href="#" target="_blank" rel="noopener">[LINKEDIN_URL]</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
