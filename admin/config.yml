@@ -1,0 +1,69 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "assets/img/uploads"
+public_folder: "/assets/img/uploads"
+
+collections:
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "_posts"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Date", name: "date", widget: "datetime", required: true }
+      - { label: "Topic", name: "topic", widget: "string", required: true, hint: "Category chip e.g. Linux, Data, Cloud" }
+      - { label: "Summary", name: "summary", widget: "string", required: true, hint: "One-sentence description shown on the card" }
+      - label: "Thumbnail Tint"
+        name: "thumbnail_tint"
+        widget: "select"
+        options: ["teal", "purple", "amber", "coral", "blue", "gray"]
+      - { label: "Body", name: "body", widget: "markdown", required: true }
+
+  - name: "projects"
+    label: "Projects"
+    folder: "_projects"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string", required: true }
+      - { label: "Summary", name: "summary", widget: "string", required: true, hint: "One-line description" }
+      - { label: "Year", name: "year", widget: "string", required: false }
+      - label: "Type"
+        name: "type"
+        widget: "select"
+        options: ["Data", "Cloud", "Linux", "Other"]
+      - { label: "Tags", name: "tags", widget: "list", hint: "Tech tags shown on card" }
+      - label: "Thumbnail Tint"
+        name: "thumbnail_tint"
+        widget: "select"
+        options: ["teal", "purple", "amber", "coral", "blue", "gray"]
+      - { label: "The Problem", name: "problem", widget: "markdown", required: false }
+      - { label: "The Solution", name: "solution", widget: "markdown", required: false }
+      - { label: "How It Works", name: "how_it_works", widget: "markdown", required: false }
+      - { label: "What I Learned", name: "what_i_learned", widget: "markdown", required: false }
+      - { label: "Live URL", name: "live_url", widget: "string", required: false }
+      - { label: "Code URL", name: "code_url", widget: "string", required: false }
+      - { label: "Featured", name: "featured", widget: "boolean", default: false, hint: "If true, show on homepage" }
+
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - file: "_data/settings.yml"
+        name: "general"
+        label: "General Settings"
+        fields:
+          - { label: "Hero Title", name: "hero_title", widget: "string" }
+          - { label: "Hero Subtitle", name: "hero_subtitle", widget: "string" }
+          - { label: "Your Title", name: "your_title", widget: "string", hint: "Subtitle on profile card" }
+          - { label: "Your Institution", name: "your_institution", widget: "string" }
+          - { label: "Your Email", name: "your_email", widget: "string" }
+          - { label: "Your Phone", name: "your_phone", widget: "string" }
+          - { label: "LinkedIn URL", name: "linkedin_url", widget: "string" }
+          - { label: "GitHub URL", name: "github_url", widget: "string", default: "https://github.com/obiriisaac116-oss" }
+          - { label: "Reply Timeframe", name: "timeframe", widget: "string", hint: "Reply timeframe on contact page" }
+          - { label: "Currently Learning", name: "currently_learning", widget: "string" }
+          - { label: "Currently Building", name: "currently_building", widget: "string" }
+          - { label: "Currently Exploring", name: "currently_exploring", widget: "string" }
