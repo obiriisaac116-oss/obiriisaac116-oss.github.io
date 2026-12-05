@@ -312,18 +312,48 @@ function readMdFiles(dir) {
 // Step B — Projects grid
 // ---------------------------------------------------------------------------
 
+// Map a project type / post topic to a thumbnail shape modifier.
+function shapeFor(kind) {
+  const k = String(kind || '').toLowerCase();
+  if (k.includes('data')) return 'chart';
+  if (k.includes('cloud')) return 'nodes';
+  if (k.includes('linux')) return 'term';
+  return 'graph';
+}
+
+// Inner markup for a thumb, given a shape. `pad` = leading spaces (default 4).
+function thumbInner(shape, pad) {
+  const p = ' '.repeat(typeof pad === 'number' ? pad : 4);
+  if (shape === 'chart') {
+    return `${p}<span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>`;
+  }
+  if (shape === 'graph') {
+    return `${p}<span class="shape-graph"></span>`;
+  }
+  if (shape === 'nodes') {
+    return `${p}<span class="shape-nodes"><span class="node"></span><span class="node"></span><span class="node"></span></span>`;
+  }
+  return [
+    `${p}<div class="shape-term">`,
+    `${p}  <div class="term-dots"><span></span><span></span><span></span></div>`,
+    `${p}  <div class="term-prompt">~ $ ▍</div>`,
+    `${p}</div>`
+  ].join('\n');
+}
+
 function buildProjectCard(project) {
   const d = project.data;
   const typeLower = (d.type || 'other').toLowerCase();
   const tint = d.thumbnail_tint || 'teal';
+  const shape = shapeFor(d.type);
   const title = d.title || project.slug;
   const summary = d.summary || '';
   const tags = Array.isArray(d.tags) ? d.tags : [];
   const tagsHtml = tags.map(t => `<span class="pill">${t}</span>`).join('\n      ');
 
-  return `<article class="card" data-category="${typeLower}">
-  <div class="thumb thumb--${tint}">
-    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  return `<article class="card reveal" data-category="${typeLower}">
+  <div class="thumb thumb--${tint} thumb--${shape}">
+    ${thumbInner(shape)}
   </div>
   <div class="card__body">
     <h3>${title}</h3>
@@ -384,14 +414,15 @@ function buildFeaturedPostCard(post) {
   const d = post.data;
   const topicLower = (d.topic || 'general').toLowerCase();
   const tint = d.thumbnail_tint || 'teal';
+  const shape = shapeFor(d.topic);
   const title = d.title || post.slug;
   const summary = d.summary || '';
   const topic = d.topic || '';
   const dateFormatted = formatDate(d.date);
 
-  return `<article class="card featured-post" data-category="${topicLower}">
-  <div class="thumb thumb--${tint} featured-post__thumb">
-    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  return `<article class="card featured-post reveal" data-category="${topicLower}">
+  <div class="thumb thumb--${tint} featured-post__thumb thumb--${shape}">
+    ${thumbInner(shape)}
   </div>
   <div class="featured-post__text">
     <span class="pill">${topic}</span>
@@ -407,14 +438,15 @@ function buildPostGridCard(post) {
   const d = post.data;
   const topicLower = (d.topic || 'general').toLowerCase();
   const tint = d.thumbnail_tint || 'teal';
+  const shape = shapeFor(d.topic);
   const title = d.title || post.slug;
   const summary = d.summary || '';
   const topic = d.topic || '';
   const dateFormatted = formatDate(d.date);
 
-  return `<article class="card post-card" data-category="${topicLower}">
-  <div class="thumb thumb--${tint}">
-    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  return `<article class="card post-card reveal" data-category="${topicLower}">
+  <div class="thumb thumb--${tint} thumb--${shape}">
+    ${thumbInner(shape)}
   </div>
   <div class="post-card__body">
     <span class="pill">${topic}</span>
@@ -429,12 +461,13 @@ function buildPostGridCard(post) {
 function buildIndexPostCard(post) {
   const d = post.data;
   const tint = d.thumbnail_tint || 'teal';
+  const shape = shapeFor(d.topic);
   const title = d.title || post.slug;
   const topic = d.topic || '';
 
-  return `<article class="card post-card">
-  <div class="thumb thumb--${tint}">
-    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  return `<article class="card post-card reveal">
+  <div class="thumb thumb--${tint} thumb--${shape}">
+    ${thumbInner(shape)}
   </div>
   <div class="post-card__body">
     <span class="pill">${topic}</span>
@@ -715,10 +748,12 @@ function runStepD() {
       `$1https://obiriisaac116-oss.github.io/blog/${post.slug}.html$2`
     );
 
-    // Update thumb tint in cover panel
+    // Update tint + shape in cover panel (regex tolerant of the new
+    // tint/shape/term markup so class changes round-trip across builds)
+    const coverShape = shapeFor(topic);
     page = page.replace(
-      /class="thumb thumb--teal cover-panel"/,
-      `class="thumb thumb--${tint} cover-panel"`
+      /<div class="thumb thumb--\w+ cover-panel[^"]*">[\s\S]*?\n    <\/div>/,
+      `<div class="thumb thumb--${tint} cover-panel thumb--${coverShape}">\n${thumbInner(coverShape, 6)}\n    </div>`
     );
 
     const outPath = path.join(ROOT, 'blog', `${post.slug}.html`);
@@ -816,10 +851,11 @@ function runStepE() {
       `<span class="browser-url">${project.slug}.local</span>`
     );
 
-    // 9. Thumb tint in browser panel
+    // 9. Tint + shape in browser panel
+    const browserShape = shapeFor(d.type);
     page = page.replace(
-      'class="browser-body thumb thumb--teal"',
-      `class="browser-body thumb thumb--${tint}"`
+      /<div class="browser-body thumb thumb--\w+[^"]*">[\s\S]*?\n      <\/div>/,
+      `<div class="browser-body thumb thumb--${tint} thumb--${browserShape}">\n${thumbInner(browserShape, 8)}\n      </div>`
     );
 
     // 10–11. Problem / Solution / What I learned / How it works

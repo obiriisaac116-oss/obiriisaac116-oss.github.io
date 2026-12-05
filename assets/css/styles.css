@@ -370,6 +370,140 @@ small {
   height: 100px;
 }
 
+/* === Thumbnail shape modifiers (layer on top of a tint class) === */
+
+/* Bar chart: four bars of different heights */
+.thumb--chart {
+  align-items: flex-end;
+  padding-bottom: 28px;
+}
+
+.thumb--chart .bar {
+  width: 14px;
+  height: 96px;
+  border-radius: 4px;
+}
+
+.thumb--chart .bar:nth-child(1) {
+  height: 48px;
+}
+
+.thumb--chart .bar:nth-child(2) {
+  height: 80px;
+}
+
+.thumb--chart .bar:nth-child(3) {
+  height: 60px;
+}
+
+.thumb--chart .bar:nth-child(4) {
+  height: 96px;
+}
+
+/* Line chart: filled area via clip-path */
+.shape-graph {
+  display: block;
+  width: 56%;
+  height: 56%;
+  background: currentColor;
+  opacity: 0.35;
+  clip-path: polygon(0 80%, 20% 55%, 40% 68%, 60% 30%, 80% 42%, 100% 12%, 100% 100%, 0 100%);
+}
+
+/* Node network: three circles joined by lines */
+.shape-nodes {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 80px;
+}
+
+.shape-nodes .node {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.shape-nodes .node:nth-child(1) {
+  width: 22px;
+  height: 22px;
+  left: 0;
+  top: 8px;
+}
+
+.shape-nodes .node:nth-child(2) {
+  width: 28px;
+  height: 28px;
+  left: 46px;
+  top: 26px;
+}
+
+.shape-nodes .node:nth-child(3) {
+  width: 22px;
+  height: 22px;
+  right: 0;
+  bottom: 8px;
+}
+
+.shape-nodes::before,
+.shape-nodes::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.4;
+  transform-origin: 0 0;
+}
+
+.shape-nodes::before {
+  left: 11px;
+  top: 19px;
+  width: 54px;
+  transform: rotate(23deg);
+}
+
+.shape-nodes::after {
+  left: 60px;
+  top: 40px;
+  width: 57px;
+  transform: rotate(30.6deg);
+}
+
+/* Terminal window: dark box with traffic-light dots and prompt */
+.shape-term {
+  background: #1B2422;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.term-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.term-dots span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.term-dots span:nth-child(1) { background: #ff5f56; }
+.term-dots span:nth-child(2) { background: #ffbd2e; }
+.term-dots span:nth-child(3) { background: #27c93f; }
+
+.term-prompt {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: #A9B8B4;
+}
+
 /* === CTA Block === */
 .cta-block {
   background: var(--cta-bg);
