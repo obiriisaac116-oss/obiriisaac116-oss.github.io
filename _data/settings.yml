@@ -1,12 +1,14 @@
-hero_title: "Hi, I'm Hysterical. I work with data, cloud, and Linux."
-hero_subtitle: "Data analyst, cloud engineer, and Linux administrator. I turn raw data into decisions, build infrastructure that scales, and keep systems running."
-your_title: "[YOUR TITLE]"
-your_institution: "[YOUR INSTITUTION]"
-your_email: "[YOUR EMAIL]"
-your_phone: "[YOUR NUMBER]"
-linkedin_url: "#"
-github_url: "https://github.com/obiriisaac116-oss"
-timeframe: "[TIMEFRAME]"
-currently_learning: "[WHAT YOU'RE LEARNING]"
-currently_building: "[WHAT YOU'RE BUILDING]"
-currently_exploring: "[WHAT YOU'RE EXPLORING]"
+hero_title: Hi, I'm Isaac. I work with data, cloud, Linux and RStudio
+hero_subtitle: Data analyst, Cloud engineer, and Linux administrator. I turn raw
+  data into decisions, build infrastructure that scales, and keep systems
+  running.
+your_title: "Data Engineer "
+your_institution: Takoradi Technical University
+your_email: obiriisaac116@gmail.com
+your_phone: "+233592342667"
+linkedin_url: https://www.linkedin.com/in/isaac-obiri-a1a8293ab?trk=contact-info
+github_url: https://github.com/obiriisaac116-oss
+timeframe: 24hrs
+currently_learning: "Data Cleaning using excel "
+currently_building: "Insights using Rstudio "
+currently_exploring: "Apache Superset "
