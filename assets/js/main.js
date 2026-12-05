@@ -201,3 +201,74 @@ if (contactForm) {
     });
   });
 }
+
+/* 12. Scroll reveal (skipped entirely under reduced motion) */
+(function () {
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || !('IntersectionObserver' in window)) return;
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('revealed');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+
+  document.querySelectorAll('.reveal').forEach(function (el) {
+    io.observe(el);
+  });
+})();
+
+/* 13. Reading progress bar (blog post pages only) */
+(function () {
+  if (!document.querySelector('[data-reading-progress]')) return;
+
+  var bar = document.createElement('div');
+  bar.className = 'reading-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 100;
+    bar.style.width = pct + '%';
+  }
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  update();
+})();
+
+/* 14. TOC active section highlight (blog post pages only) */
+(function () {
+  if (!document.querySelector('.toc')) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  var headings = document.querySelectorAll('.post-body h2[id]');
+  if (headings.length === 0) return;
+
+  var links = document.querySelectorAll('.toc a');
+  function setActive(id) {
+    links.forEach(function (a) {
+      a.classList.toggle('toc-active', a.getAttribute('href') === '#' + id);
+    });
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) setActive(e.target.id);
+    });
+  }, { rootMargin: '-80px 0px -70% 0px' });
+
+  headings.forEach(function (h) {
+    io.observe(h);
+  });
+})();

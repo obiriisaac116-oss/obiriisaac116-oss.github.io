@@ -312,6 +312,38 @@ small {
   gap: 12px;
 }
 
+/* === Scroll reveal === */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* === Reading progress bar (blog post) === */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  z-index: 60;
+  pointer-events: none;
+}
+
 /* === Thumbnail === */
 .thumb {
   border-radius: var(--radius-card) var(--radius-card) 0 0;
@@ -1451,6 +1483,15 @@ small {
   color: var(--accent-link);
   font-size: 14px;
   text-decoration: none;
+  padding-left: 10px;
+  border-left: 2px solid transparent;
+}
+
+.toc a.toc-active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  padding-left: 8px;
+  font-weight: 500;
 }
 
 .toc a:hover {
@@ -1942,6 +1983,17 @@ small {
 @media print {
   .nav,
   .footer,
+  .mobile-menu,
+  .toc,
+  .share-row,
+  .btn-theme,
+  .reading-progress,
+  .cover-panel,
+  .thumb,
+  .back-link,
+  .keep-reading,
+  .author-box,
+  .post-wrapper .chip-row,
   .cv-header .btn-row {
     display: none !important;
   }
@@ -1949,6 +2001,19 @@ small {
   body {
     background: #fff !important;
     color: #000 !important;
+  }
+
+  .post-body p,
+  .post-body li,
+  .post-body h1,
+  .post-body h2 {
+    color: #000;
+  }
+
+  .post-body a,
+  .post-wrapper a {
+    color: #000;
+    text-decoration: none;
   }
 
   .cv-sheet {
