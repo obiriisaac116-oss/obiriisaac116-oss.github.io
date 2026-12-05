@@ -82,6 +82,15 @@ function parseSettingsYml(text) {
     // Skip blank lines and comments
     if (!trimmed || trimmed.startsWith('#')) continue;
 
+    // Continuation of a multi-line value: indented line that is not a
+    // "key: value" pair and not a list item. Decap wraps long strings this way.
+    if (currentKey !== null && /^ {2,}/.test(raw) && !trimmed.startsWith('- ') && !/^[A-Za-z0-9_]+\s*:/.test(trimmed)) {
+      if (typeof settings[currentKey] === 'string' && !Array.isArray(settings[currentKey])) {
+        settings[currentKey] = (settings[currentKey] + ' ' + trimmed).replace(/\s+/g, ' ').trim();
+      }
+      continue;
+    }
+
     // List item
     if (trimmed.startsWith('- ') && currentKey !== null) {
       const item = trimmed.slice(2).trim().replace(/^["']|["']$/g, '');
@@ -119,27 +128,45 @@ function parseSettingsYml(text) {
   return settings;
 }
 
-function applySettings(html, settings) {
-  const replacements = [
-    ['[YOUR TITLE]', settings.your_title || ''],
-    ['[YOUR INSTITUTION]', settings.your_institution || ''],
-    ['[YOUR EMAIL]', settings.your_email || ''],
-    ['[YOUR NUMBER]', settings.your_phone || ''],
-    ['[WHAT YOU\'RE LEARNING]', settings.currently_learning || ''],
-    ['[WHAT YOU\'RE BUILDING]', settings.currently_building || ''],
-    ['[WHAT YOU\'RE EXPLORING]', settings.currently_exploring || ''],
-    ['[TIMEFRAME]', settings.timeframe || ''],
-  ];
-
-  for (const [placeholder, value] of replacements) {
-    html = html.split(placeholder).join(value);
+// Inject a setting so it can be re-injected on every build.
+// Values are wrapped in HTML comment markers, e.g. <!--S:your_title-->...<!--/S:your_title-->
+// On the first build the visible placeholder form is replaced; on later
+// builds the marker pair is matched, so changed settings always propagate.
+function injectSetting(html, key, placeholder, value) {
+  if (value === undefined || value === null) return html;
+  const open = `<!--S:${key}-->`;
+  const close = `<!--/S:${key}-->`;
+  const re = new RegExp(open.replace(/[:/]/g, '\\$&') + '[\\s\\S]*?' + close.replace(/[:/]/g, '\\$&'), 'g');
+  const wrapped = open + value + close;
+  if (re.test(html)) {
+    return html.replace(re, wrapped);
   }
+  if (html.includes(placeholder)) {
+    return html.split(placeholder).join(wrapped);
+  }
+  return html;
+}
 
-  // LinkedIn link: replace href="#" in <a> tags whose text content is LinkedIn
-  if (settings.linkedin_url && settings.linkedin_url !== '#') {
-    html = html.replace(/<a href="#"([^>]*)>\s*LinkedIn\s*<\/a>/g, (match, attrs) => {
-      return `<a href="${settings.linkedin_url}"${attrs}>LinkedIn</a>`;
-    });
+function applySettings(html, settings) {
+  html = injectSetting(html, 'your_title', '[YOUR TITLE]', settings.your_title || '');
+  html = injectSetting(html, 'your_institution', '[YOUR INSTITUTION]', settings.your_institution || '');
+  html = injectSetting(html, 'your_email', '[YOUR EMAIL]', settings.your_email || '');
+  html = injectSetting(html, 'your_phone', '[YOUR NUMBER]', settings.your_phone || '');
+  html = injectSetting(html, 'currently_learning', '[WHAT YOU\'RE LEARNING]', settings.currently_learning || '');
+  html = injectSetting(html, 'currently_building', '[WHAT YOU\'RE BUILDING]', settings.currently_building || '');
+  html = injectSetting(html, 'currently_exploring', '[WHAT YOU\'RE EXPLORING]', settings.currently_exploring || '');
+  html = injectSetting(html, 'timeframe', '[TIMEFRAME]', settings.timeframe || '');
+  html = injectSetting(html, 'hero_title', 'Hi, I\'m Hysterical.<br>I work with data, cloud, and Linux.', settings.hero_title || '');
+  html = injectSetting(html, 'hero_subtitle', 'Data analyst, cloud engineer, and Linux administrator. I turn raw data into decisions, build infrastructure that scales, and keep systems running.', settings.hero_subtitle || '');
+
+  // LinkedIn link — also idempotent via markers
+  const li = settings.linkedin_url;
+  if (li && li !== '#') {
+    // Unwrap any existing markers, then rebuild the anchor from scratch so
+    // attributes never stack up across builds.
+    html = html.replace(/<!--S:linkedin_url-->([\s\S]*?)<!--\/S:linkedin_url-->/g, '$1');
+    html = html.replace(/<a href="[^"]*"[^>]*>\s*LinkedIn\s*<\/a>/g,
+      `<!--S:linkedin_url--><a href="${li}" target="_blank" rel="noopener">LinkedIn</a><!--/S:linkedin_url-->`);
   }
 
   return html;
