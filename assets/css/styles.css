@@ -312,8 +312,10 @@ small {
   gap: 12px;
 }
 
-/* === Scroll reveal === */
-.reveal {
+/* === Scroll reveal ===
+   Hidden state is gated on the .js class that the inline head script
+   adds, so content stays fully visible when JavaScript is disabled. */
+.js .reveal {
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.5s ease, transform 0.5s ease;
