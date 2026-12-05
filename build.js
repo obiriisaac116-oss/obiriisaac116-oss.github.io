@@ -1,0 +1,918 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = __dirname;
+
+// ---------------------------------------------------------------------------
+// Utility helpers
+// ---------------------------------------------------------------------------
+
+function readFile(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  return fs.readFileSync(filePath, 'utf8');
+}
+
+function writeFile(filePath, content) {
+  fs.writeFileSync(filePath, content, 'utf8');
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  // Try YYYY-MM-DD
+  const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    const year = parseInt(m[1], 10);
+    const month = parseInt(m[2], 10) - 1;
+    const day = parseInt(m[3], 10);
+    return `${day} ${months[month]} ${year}`;
+  }
+  return String(dateStr);
+}
+
+function injectZone(html, startMarker, endMarker, innerContent) {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker);
+  if (start === -1 || end === -1) return html;
+  return (
+    html.slice(0, start) +
+    startMarker + '\n' +
+    innerContent + '\n' +
+    endMarker +
+    html.slice(end + endMarker.length)
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step A — Parse settings.yml
+// ---------------------------------------------------------------------------
+
+function parseSettingsYml(text) {
+  const settings = {};
+  const lines = text.split('\n');
+  let currentKey = null;
+  let currentList = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    // Skip blank lines and comments
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    // List item
+    if (trimmed.startsWith('- ') && currentKey !== null) {
+      const item = trimmed.slice(2).trim().replace(/^["']|["']$/g, '');
+      if (!currentList) {
+        currentList = [];
+        settings[currentKey] = currentList;
+      }
+      currentList.push(item);
+      continue;
+    }
+
+    // Key: value
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+
+    const key = trimmed.slice(0, colonIdx).trim();
+    const rest = trimmed.slice(colonIdx + 1).trim();
+
+    currentKey = key;
+    currentList = null;
+
+    if (rest === '') {
+      // Value on following lines (list)
+      settings[key] = '';
+    } else if (rest === 'true') {
+      settings[key] = true;
+    } else if (rest === 'false') {
+      settings[key] = false;
+    } else {
+      // Strip surrounding quotes
+      settings[key] = rest.replace(/^["']|["']$/g, '');
+    }
+  }
+
+  return settings;
+}
+
+function applySettings(html, settings) {
+  const replacements = [
+    ['[YOUR TITLE]', settings.your_title || ''],
+    ['[YOUR INSTITUTION]', settings.your_institution || ''],
+    ['[YOUR EMAIL]', settings.your_email || ''],
+    ['[YOUR NUMBER]', settings.your_phone || ''],
+    ['[WHAT YOU\'RE LEARNING]', settings.currently_learning || ''],
+    ['[WHAT YOU\'RE BUILDING]', settings.currently_building || ''],
+    ['[WHAT YOU\'RE EXPLORING]', settings.currently_exploring || ''],
+    ['[TIMEFRAME]', settings.timeframe || ''],
+  ];
+
+  for (const [placeholder, value] of replacements) {
+    html = html.split(placeholder).join(value);
+  }
+
+  // LinkedIn link: replace href="#" in <a> tags whose text content is LinkedIn
+  if (settings.linkedin_url && settings.linkedin_url !== '#') {
+    html = html.replace(/<a href="#"([^>]*)>\s*LinkedIn\s*<\/a>/g, (match, attrs) => {
+      return `<a href="${settings.linkedin_url}"${attrs}>LinkedIn</a>`;
+    });
+  }
+
+  return html;
+}
+
+function runStepA() {
+  const settingsPath = path.join(ROOT, '_data', 'settings.yml');
+  const settingsText = readFile(settingsPath);
+  if (!settingsText) {
+    console.log('[Step A] settings.yml not found, skipping settings injection.');
+    return;
+  }
+
+  const settings = parseSettingsYml(settingsText);
+  console.log('[Step A] Parsed settings:', JSON.stringify(settings, null, 2));
+
+  const htmlFiles = [
+    path.join(ROOT, 'index.html'),
+    path.join(ROOT, 'about.html'),
+    path.join(ROOT, 'projects.html'),
+    path.join(ROOT, 'blog.html'),
+    path.join(ROOT, 'uses.html'),
+    path.join(ROOT, 'cv.html'),
+    path.join(ROOT, 'contact.html'),
+    path.join(ROOT, '404.html'),
+    path.join(ROOT, 'projects', 'job-card-system.html'),
+    path.join(ROOT, 'blog', 'arch-linux-ventoy.html'),
+  ];
+
+  for (const filePath of htmlFiles) {
+    let html = readFile(filePath);
+    if (!html) {
+      console.log(`[Step A] Skipping (not found): ${filePath}`);
+      continue;
+    }
+    const updated = applySettings(html, settings);
+    if (updated !== html) {
+      writeFile(filePath, updated);
+      console.log(`[Step A] Updated: ${path.relative(ROOT, filePath)}`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Frontmatter parser (used in Steps B, C, D, E)
+// ---------------------------------------------------------------------------
+
+function parseFrontmatter(text) {
+  const lines = text.split('\n');
+  if (lines[0].trim() !== '---') return null;
+
+  const data = {};
+  let i = 1;
+  let currentKey = null;
+  let currentList = null;
+
+  while (i < lines.length) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+    i++;
+
+    if (trimmed === '---') break;
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    // List item
+    if (trimmed.startsWith('- ') && currentKey !== null) {
+      const item = trimmed.slice(2).trim().replace(/^["']|["']$/g, '');
+      if (!currentList) {
+        currentList = [];
+        data[currentKey] = currentList;
+      }
+      currentList.push(item);
+      continue;
+    }
+
+    // Key: value
+    const colonIdx = trimmed.indexOf(': ');
+    if (colonIdx === -1) {
+      // Could be "key:" with no value
+      const colonOnly = trimmed.indexOf(':');
+      if (colonOnly !== -1 && colonOnly === trimmed.length - 1) {
+        currentKey = trimmed.slice(0, colonOnly).trim();
+        currentList = null;
+        data[currentKey] = '';
+      }
+      continue;
+    }
+
+    const key = trimmed.slice(0, colonIdx).trim();
+    const rest = trimmed.slice(colonIdx + 2).trim();
+    currentKey = key;
+    currentList = null;
+
+    if (rest === 'true') {
+      data[key] = true;
+    } else if (rest === 'false') {
+      data[key] = false;
+    } else if (rest.startsWith('[') && rest.endsWith(']')) {
+      // Inline array
+      data[key] = rest.slice(1, -1).split(',').map(s => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    } else {
+      data[key] = rest.replace(/^["']|["']$/g, '');
+    }
+  }
+
+  // Body is everything after the second ---
+  // Find second --- in original text
+  const firstDelim = text.indexOf('---');
+  const secondDelim = text.indexOf('---', firstDelim + 3);
+  const body = secondDelim !== -1 ? text.slice(secondDelim + 3).trim() : '';
+
+  return { data, body };
+}
+
+function readMdFiles(dir) {
+  if (!fs.existsSync(dir)) {
+    console.log(`[Info] Directory not found, skipping: ${dir}`);
+    return [];
+  }
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.md') && f !== '.gitkeep');
+  if (files.length === 0) {
+    console.log(`[Info] No .md files in ${dir}, skipping.`);
+    return [];
+  }
+
+  const results = [];
+  for (const filename of files) {
+    const filePath = path.join(dir, filename);
+    const text = readFile(filePath);
+    if (!text) continue;
+    const parsed = parseFrontmatter(text);
+    if (!parsed) {
+      console.log(`[Info] No frontmatter in ${filename}, skipping.`);
+      continue;
+    }
+    const slug = filename.replace(/\.md$/, '');
+    results.push({ slug, filename, data: parsed.data, body: parsed.body });
+  }
+  return results;
+}
+
+// ---------------------------------------------------------------------------
+// Step B — Projects grid
+// ---------------------------------------------------------------------------
+
+function buildProjectCard(project) {
+  const d = project.data;
+  const typeLower = (d.type || 'other').toLowerCase();
+  const tint = d.thumbnail_tint || 'teal';
+  const title = d.title || project.slug;
+  const summary = d.summary || '';
+  const tags = Array.isArray(d.tags) ? d.tags : [];
+  const tagsHtml = tags.map(t => `<span class="pill">${t}</span>`).join('\n      ');
+
+  return `<article class="card" data-category="${typeLower}">
+  <div class="thumb thumb--${tint}">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </div>
+  <div class="card__body">
+    <h3>${title}</h3>
+    <p>${summary}</p>
+    <div class="chip-row" style="margin-top:8px;">
+      ${tagsHtml}
+    </div>
+    <a href="projects/${project.slug}.html" class="link-arrow">View case study →</a>
+  </div>
+</article>`;
+}
+
+function runStepB() {
+  const projectsDir = path.join(ROOT, '_projects');
+  const projects = readMdFiles(projectsDir);
+
+  const projectsHtmlPath = path.join(ROOT, 'projects.html');
+  const indexHtmlPath = path.join(ROOT, 'index.html');
+
+  let projectsHtml = readFile(projectsHtmlPath);
+  let indexHtml = readFile(indexHtmlPath);
+
+  if (projects.length === 0) {
+    console.log('[Step B] No projects found — injecting placeholder comment.');
+    if (projectsHtml) {
+      projectsHtml = injectZone(projectsHtml, '<!-- PROJECTS-GRID-START -->', '<!-- PROJECTS-GRID-END -->', '<!-- no projects yet -->');
+      writeFile(projectsHtmlPath, projectsHtml);
+    }
+    if (indexHtml) {
+      indexHtml = injectZone(indexHtml, '<!-- FEATURED-PROJECTS-START -->', '<!-- FEATURED-PROJECTS-END -->', '<!-- no projects yet -->');
+      writeFile(indexHtmlPath, indexHtml);
+    }
+    return;
+  }
+
+  const allCards = projects.map(buildProjectCard).join('\n');
+  const featured = projects.filter(p => p.data.featured === true || p.data.featured === 'true').slice(0, 3);
+  const featuredCards = featured.length > 0 ? featured.map(buildProjectCard).join('\n') : '<!-- no projects yet -->';
+
+  if (projectsHtml) {
+    projectsHtml = injectZone(projectsHtml, '<!-- PROJECTS-GRID-START -->', '<!-- PROJECTS-GRID-END -->', allCards);
+    writeFile(projectsHtmlPath, projectsHtml);
+    console.log(`[Step B] Wrote ${projects.length} project card(s) to projects.html`);
+  }
+
+  if (indexHtml) {
+    indexHtml = injectZone(indexHtml, '<!-- FEATURED-PROJECTS-START -->', '<!-- FEATURED-PROJECTS-END -->', featuredCards);
+    writeFile(indexHtmlPath, indexHtml);
+    console.log(`[Step B] Wrote ${featured.length} featured project card(s) to index.html`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step C — Blog grid
+// ---------------------------------------------------------------------------
+
+function buildFeaturedPostCard(post) {
+  const d = post.data;
+  const topicLower = (d.topic || 'general').toLowerCase();
+  const tint = d.thumbnail_tint || 'teal';
+  const title = d.title || post.slug;
+  const summary = d.summary || '';
+  const topic = d.topic || '';
+  const dateFormatted = formatDate(d.date);
+
+  return `<article class="card featured-post" data-category="${topicLower}">
+  <div class="thumb thumb--${tint} featured-post__thumb">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </div>
+  <div class="featured-post__text">
+    <span class="pill">${topic}</span>
+    <span class="text-muted">${dateFormatted}</span>
+    <h2>${title}</h2>
+    <p>${summary}</p>
+    <a href="blog/${post.slug}.html" class="btn-primary" style="align-self:flex-start; margin-top:8px;">Read post</a>
+  </div>
+</article>`;
+}
+
+function buildPostGridCard(post) {
+  const d = post.data;
+  const topicLower = (d.topic || 'general').toLowerCase();
+  const tint = d.thumbnail_tint || 'teal';
+  const title = d.title || post.slug;
+  const summary = d.summary || '';
+  const topic = d.topic || '';
+  const dateFormatted = formatDate(d.date);
+
+  return `<article class="card post-card" data-category="${topicLower}">
+  <div class="thumb thumb--${tint}">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </div>
+  <div class="post-card__body">
+    <span class="pill">${topic}</span>
+    <span class="text-muted">${dateFormatted}</span>
+    <h3>${title}</h3>
+    <p>${summary}</p>
+    <a href="blog/${post.slug}.html" class="link-arrow">Read post →</a>
+  </div>
+</article>`;
+}
+
+function buildIndexPostCard(post) {
+  const d = post.data;
+  const tint = d.thumbnail_tint || 'teal';
+  const title = d.title || post.slug;
+  const topic = d.topic || '';
+
+  return `<article class="card post-card">
+  <div class="thumb thumb--${tint}">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+  </div>
+  <div class="post-card__body">
+    <span class="pill">${topic}</span>
+    <h3>${title}</h3>
+    <a href="blog/${post.slug}.html" class="link-arrow">Read post →</a>
+  </div>
+</article>`;
+}
+
+function runStepC() {
+  const postsDir = path.join(ROOT, '_posts');
+  const posts = readMdFiles(postsDir);
+
+  const blogHtmlPath = path.join(ROOT, 'blog.html');
+  const indexHtmlPath = path.join(ROOT, 'index.html');
+
+  let blogHtml = readFile(blogHtmlPath);
+  let indexHtml = readFile(indexHtmlPath);
+
+  if (posts.length === 0) {
+    console.log('[Step C] No posts found — injecting placeholder comment.');
+    if (blogHtml) {
+      blogHtml = injectZone(blogHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', '<!-- no posts yet -->');
+      blogHtml = injectZone(blogHtml, '<!-- POSTS-GRID-START -->', '<!-- POSTS-GRID-END -->', '<!-- no posts yet -->');
+      writeFile(blogHtmlPath, blogHtml);
+    }
+    if (indexHtml) {
+      indexHtml = injectZone(indexHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', '<!-- no posts yet -->');
+      writeFile(indexHtmlPath, indexHtml);
+    }
+    return;
+  }
+
+  // Sort descending by date
+  posts.sort((a, b) => {
+    const da = String(a.data.date || '');
+    const db = String(b.data.date || '');
+    return db.localeCompare(da);
+  });
+
+  const featuredPost = posts[0];
+  const featuredHtml = buildFeaturedPostCard(featuredPost);
+  const gridHtml = posts.map(buildPostGridCard).join('\n');
+  const indexPostCards = posts.slice(0, 3).map(buildIndexPostCard).join('\n');
+
+  if (blogHtml) {
+    blogHtml = injectZone(blogHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', featuredHtml);
+    blogHtml = injectZone(blogHtml, '<!-- POSTS-GRID-START -->', '<!-- POSTS-GRID-END -->', gridHtml);
+    writeFile(blogHtmlPath, blogHtml);
+    console.log(`[Step C] Wrote ${posts.length} post card(s) to blog.html`);
+  }
+
+  if (indexHtml) {
+    indexHtml = injectZone(indexHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', indexPostCards);
+    writeFile(indexHtmlPath, indexHtml);
+    console.log(`[Step C] Wrote up to 3 latest post cards to index.html`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Minimal Markdown → HTML converter
+// ---------------------------------------------------------------------------
+
+function markdownToHtml(md) {
+  if (!md) return '';
+  const lines = md.split('\n');
+  const output = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Fenced code block
+    if (line.trim().startsWith('```')) {
+      const lang = line.trim().slice(3).trim() || '';
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      i++; // skip closing ```
+      const codeContent = escapeHtml(codeLines.join('\n'));
+      output.push(`<div class="code-block"><div class="code-block__header"><span>${lang}</span></div><pre><code>${codeContent}</code></pre></div>`);
+      continue;
+    }
+
+    // ATX headings
+    const h2Match = line.match(/^## (.+)$/);
+    if (h2Match) {
+      const text = h2Match[1].trim();
+      const id = slugify(text);
+      output.push(`<h2 id="${id}">${inlineMarkdown(text)}</h2>`);
+      i++;
+      continue;
+    }
+
+    const h3Match = line.match(/^### (.+)$/);
+    if (h3Match) {
+      const text = h3Match[1].trim();
+      const id = slugify(text);
+      output.push(`<h3 id="${id}">${inlineMarkdown(text)}</h3>`);
+      i++;
+      continue;
+    }
+
+    const h1Match = line.match(/^# (.+)$/);
+    if (h1Match) {
+      const text = h1Match[1].trim();
+      const id = slugify(text);
+      output.push(`<h1 id="${id}">${inlineMarkdown(text)}</h1>`);
+      i++;
+      continue;
+    }
+
+    // Unordered list
+    if (line.trim().match(/^[-*] /)) {
+      const items = [];
+      while (i < lines.length && lines[i].trim().match(/^[-*] /)) {
+        items.push(`<li>${inlineMarkdown(lines[i].trim().slice(2).trim())}</li>`);
+        i++;
+      }
+      output.push(`<ul>\n${items.join('\n')}\n</ul>`);
+      continue;
+    }
+
+    // Blank line
+    if (line.trim() === '') {
+      i++;
+      continue;
+    }
+
+    // Paragraph
+    output.push(`<p>${inlineMarkdown(line.trim())}</p>`);
+    i++;
+  }
+
+  return output.join('\n');
+}
+
+function inlineMarkdown(text) {
+  // Bold **text**
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Italic *text* (not part of **)
+  text = text.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+  // Inline code `code`
+  text = text.replace(/`([^`]+)`/g, (_, code) => `<code>${escapeHtml(code)}</code>`);
+  return text;
+}
+
+function generateToc(html) {
+  const toc = [];
+  const re = /<h2 id="([^"]+)">(.+?)<\/h2>/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    // Strip any inner HTML tags from the text for the TOC label
+    const text = m[2].replace(/<[^>]+>/g, '');
+    toc.push(`<li><a href="#${m[1]}">${text}</a></li>`);
+  }
+  if (toc.length === 0) return '<ul></ul>';
+  return `<ul>\n${toc.join('\n')}\n</ul>`;
+}
+
+// ---------------------------------------------------------------------------
+// Step D — Generate blog post pages
+// ---------------------------------------------------------------------------
+
+function runStepD() {
+  const postsDir = path.join(ROOT, '_posts');
+  const posts = readMdFiles(postsDir);
+
+  if (posts.length === 0) {
+    console.log('[Step D] No posts found, skipping blog page generation.');
+    return;
+  }
+
+  const templatePath = path.join(ROOT, 'blog', 'arch-linux-ventoy.html');
+  const template = readFile(templatePath);
+  if (!template) {
+    console.log('[Step D] Template blog/arch-linux-ventoy.html not found, skipping.');
+    return;
+  }
+
+  for (const post of posts) {
+    if (post.slug === 'arch-linux-ventoy') {
+      console.log(`[Step D] Skipping arch-linux-ventoy — that is the template.`);
+      continue;
+    }
+
+    const d = post.data;
+    const title = d.title || post.slug;
+    const summary = d.summary || '';
+    const topic = d.topic || '';
+    const topicLower = topic.toLowerCase();
+    const dateFormatted = formatDate(d.date);
+    const tint = d.thumbnail_tint || 'teal';
+    const bodyHtml = markdownToHtml(post.body);
+    const tocHtml = generateToc(bodyHtml);
+    const encodedUrl = encodeURIComponent(`https://obiriisaac116-oss.github.io/blog/${post.slug}.html`);
+    const encodedTitle = encodeURIComponent(title);
+
+    let page = template;
+
+    // 1. Title tag
+    page = page.replace(
+      '<title>Installing Arch Linux with a Ventoy USB | Hysterical</title>',
+      `<title>${title} | Hysterical</title>`
+    );
+
+    // 2. Meta description
+    page = page.replace(
+      /(<meta name="description" content=")[^"]*(")/,
+      `$1${summary}$2`
+    );
+
+    // 3. og:title
+    page = page.replace(
+      /(<meta property="og:title" content=")[^"]*(")/,
+      `$1${title} | Hysterical$2`
+    );
+
+    // 4. og:description
+    page = page.replace(
+      /(<meta property="og:description" content=")[^"]*(")/,
+      `$1${summary}$2`
+    );
+
+    // 5. Pill topic span
+    page = page.replace(
+      /<span class="pill">Linux<\/span>\s*(<span class="text-muted">)/,
+      `<span class="pill">${topic}</span>\n      $1`
+    );
+
+    // 6. Date placeholder
+    page = page.split('[DATE PLACEHOLDER]').join(dateFormatted);
+
+    // 7. h1 title
+    page = page.replace(
+      '<h1>Installing Arch Linux with a Ventoy USB</h1>',
+      `<h1>${title}</h1>`
+    );
+
+    // 8. Lead paragraph
+    page = page.replace(
+      /<p class="lead"[^>]*>\[PLACEHOLDER[^\]]*\]<\/p>/,
+      `<p class="lead" style="margin-top:16px;">${summary}</p>`
+    );
+
+    // 9. Replace post-body article
+    page = page.replace(
+      /<article class="post-body">[\s\S]*?<\/article>/,
+      `<article class="post-body">\n${bodyHtml}\n</article>`
+    );
+
+    // 10. Replace TOC ul
+    page = page.replace(
+      /<aside class="toc">[\s\S]*?<\/aside>/,
+      `<aside class="toc">\n        <strong>On this page</strong>\n        <nav aria-label="Table of contents">\n          ${tocHtml}\n        </nav>\n      </aside>`
+    );
+
+    // 11. Share links
+    page = page.replace(
+      /href="https:\/\/wa\.me\/\?text=[^"]*"/,
+      `href="https://wa.me/?text=${encodedTitle}%20https://obiriisaac116-oss.github.io/blog/${post.slug}.html"`
+    );
+    page = page.replace(
+      /href="https:\/\/x\.com\/intent\/tweet\?[^"]*"/,
+      `href="https://x.com/intent/tweet?url=https://obiriisaac116-oss.github.io/blog/${post.slug}.html&text=${encodedTitle}"`
+    );
+
+    // Update canonical and og:url
+    page = page.replace(
+      /(<link rel="canonical" href=")[^"]*(")/,
+      `$1https://obiriisaac116-oss.github.io/blog/${post.slug}.html$2`
+    );
+    page = page.replace(
+      /(<meta property="og:url" content=")[^"]*(")/,
+      `$1https://obiriisaac116-oss.github.io/blog/${post.slug}.html$2`
+    );
+
+    // Update thumb tint in cover panel
+    page = page.replace(
+      /class="thumb thumb--teal cover-panel"/,
+      `class="thumb thumb--${tint} cover-panel"`
+    );
+
+    const outPath = path.join(ROOT, 'blog', `${post.slug}.html`);
+    writeFile(outPath, page);
+    console.log(`[Step D] Generated blog/${post.slug}.html`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step E — Generate project detail pages
+// ---------------------------------------------------------------------------
+
+function runStepE() {
+  const projectsDir = path.join(ROOT, '_projects');
+  const projects = readMdFiles(projectsDir);
+
+  if (projects.length === 0) {
+    console.log('[Step E] No projects found, skipping project page generation.');
+    return;
+  }
+
+  const templatePath = path.join(ROOT, 'projects', 'job-card-system.html');
+  const template = readFile(templatePath);
+  if (!template) {
+    console.log('[Step E] Template projects/job-card-system.html not found, skipping.');
+    return;
+  }
+
+  for (const project of projects) {
+    if (project.slug === 'job-card-system') {
+      console.log(`[Step E] Skipping job-card-system — that is the template.`);
+      continue;
+    }
+
+    const d = project.data;
+    const title = d.title || project.slug;
+    const summary = d.summary || '';
+    const tint = d.thumbnail_tint || 'teal';
+    const tags = Array.isArray(d.tags) ? d.tags : [];
+    const year = d.year || '';
+    const liveUrl = d.live_url && d.live_url !== '#' ? d.live_url : null;
+    const codeUrl = d.code_url && d.code_url !== '#' ? d.code_url : null;
+
+    let page = template;
+
+    // 1. Title
+    page = page.replace(
+      '<title>Job Card System | Hysterical</title>',
+      `<title>${title} | Hysterical</title>`
+    );
+
+    // 2. og:title
+    page = page.replace(
+      /(<meta property="og:title" content=")[^"]*(")/,
+      `$1${title} | Hysterical$2`
+    );
+
+    // 3. Meta description
+    page = page.replace(
+      /(<meta name="description" content=")[^"]*(")/,
+      `$1${summary}$2`
+    );
+
+    // 4. og:description
+    page = page.replace(
+      /(<meta property="og:description" content=")[^"]*(")/,
+      `$1${summary}$2`
+    );
+
+    // 5. canonical and og:url
+    page = page.replace(
+      /(<link rel="canonical" href="[^"]*?)job-card-system([^"]*")/,
+      `$1${project.slug}$2`
+    );
+    page = page.replace(
+      /(<meta property="og:url" content="[^"]*?)job-card-system([^"]*")/,
+      `$1${project.slug}$2`
+    );
+
+    // 6. h1
+    page = page.replace(
+      '<h1>Job Card System</h1>',
+      `<h1>${title}</h1>`
+    );
+
+    // 7. Lead paragraph
+    page = page.replace(
+      '<p class="lead">A web-based repair-booking system for a maintenance workshop, built for my industrial attachment.</p>',
+      `<p class="lead">${summary}</p>`
+    );
+
+    // 8. Browser-bar URL
+    page = page.replace(
+      '<span class="browser-url">job-card-system.local</span>',
+      `<span class="browser-url">${project.slug}.local</span>`
+    );
+
+    // 9. Thumb tint in browser panel
+    page = page.replace(
+      'class="browser-body thumb thumb--teal"',
+      `class="browser-body thumb thumb--${tint}"`
+    );
+
+    // 10–11. Problem / Solution / What I learned / How it works
+    if (d.problem) {
+      const problemHtml = markdownToHtml(d.problem);
+      page = page.replace(
+        /<h2>The problem<\/h2>\s*<p>\[PLACEHOLDER[^\]]*\]<\/p>\s*<p>\[PLACEHOLDER[^\]]*\]<\/p>/,
+        `<h2>The problem</h2>\n${problemHtml}`
+      );
+    }
+
+    if (d.solution) {
+      const solutionHtml = markdownToHtml(d.solution);
+      page = page.replace(
+        /<h2>The solution<\/h2>\s*<p>\[PLACEHOLDER[^\]]*\]<\/p>\s*<p>\[PLACEHOLDER[^\]]*\]<\/p>/,
+        `<h2>The solution</h2>\n${solutionHtml}`
+      );
+    }
+
+    if (d.what_i_learned) {
+      const learnedHtml = markdownToHtml(d.what_i_learned);
+      page = page.replace(
+        /<h2>What I learned<\/h2>\s*<p>\[PLACEHOLDER[^\]]*\]<\/p>[\s\S]*?<\/ul>/,
+        `<h2>What I learned</h2>\n${learnedHtml}`
+      );
+    }
+
+    if (d.how_it_works) {
+      const howHtml = markdownToHtml(d.how_it_works);
+      page = page.replace(
+        /<div class="how-it-works">[\s\S]*?<\/div>/,
+        `<div class="how-it-works">\n${howHtml}\n</div>`
+      );
+    }
+
+    // 12. Tags in sidebar
+    const tagPills = tags.map(t => `<span class="pill">${t}</span>`).join('\n              ');
+    const yearPill = year ? `<span class="pill">${year}</span>` : '';
+    const allPills = [tagPills, yearPill].filter(Boolean).join('\n              ');
+
+    page = page.replace(
+      /<div class="chip-row" style="margin-top:4px;">\s*<span class="pill">HTML<\/span>\s*<span class="pill">CSS<\/span>\s*<span class="pill">JavaScript<\/span>\s*<span class="pill">\[TOOLS\] \[PLACEHOLDER\]<\/span>\s*<\/div>/,
+      `<div class="chip-row" style="margin-top:4px;">\n              ${allPills}\n            </div>`
+    );
+
+    // Update year in sidebar
+    if (year) {
+      page = page.replace(
+        /<dt>Year<\/dt>\s*<dd>2026<\/dd>/,
+        `<dt>Year</dt>\n          <dd>${year}</dd>`
+      );
+    }
+
+    // Update type in sidebar
+    if (d.type) {
+      page = page.replace(
+        /<dt>Type<\/dt>\s*<dd>Web application<\/dd>/,
+        `<dt>Type</dt>\n          <dd>${d.type}</dd>`
+      );
+    }
+
+    // 13. Live URL and code URL
+    if (liveUrl) {
+      page = page.replace(
+        /<a href="#" class="btn-primary">View live demo<\/a>/,
+        `<a href="${liveUrl}" class="btn-primary" target="_blank" rel="noopener">View live demo</a>`
+      );
+    }
+    if (codeUrl) {
+      page = page.replace(
+        /<a href="#" class="btn-secondary">View code<\/a>/,
+        `<a href="${codeUrl}" class="btn-secondary" target="_blank" rel="noopener">View code</a>`
+      );
+    }
+
+    const outPath = path.join(ROOT, 'projects', `${project.slug}.html`);
+    writeFile(outPath, page);
+    console.log(`[Step E] Generated projects/${project.slug}.html`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+console.log('=== build.js starting ===');
+
+try {
+  runStepA();
+} catch (err) {
+  console.error('[Step A] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepB();
+} catch (err) {
+  console.error('[Step B] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepC();
+} catch (err) {
+  console.error('[Step C] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepD();
+} catch (err) {
+  console.error('[Step D] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepE();
+} catch (err) {
+  console.error('[Step E] Error:', err.message);
+  process.exit(1);
+}
+
+console.log('=== build.js complete ===');

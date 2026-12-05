@@ -93,3 +93,34 @@ To upload images for a post or project:
 1. Use the image widget inside a post/project field, or the **Media** section in the sidebar.
 2. Images are stored in `assets/img/uploads/` in your repo.
 3. Reference them in Markdown as `/assets/img/uploads/your-image.png`.
+
+---
+
+## How the build script works
+
+When you save content in the admin panel, Netlify automatically runs `node build.js`. The script reads your markdown files from `_posts/` and `_projects/`, plus the settings from `_data/settings.yml`, and updates the HTML pages in-place. Changes are live within roughly 30 seconds of saving in the admin panel.
+
+### What the script does
+
+- **Settings injection** — reads `_data/settings.yml` and replaces placeholder text (like `[YOUR TITLE]`, `[YOUR EMAIL]`) in every HTML page with your actual values.
+- **Projects grid** — reads every `.md` file in `_projects/` and regenerates the projects grid in `projects.html` and the featured projects section on `index.html`.
+- **Blog grid** — reads every `.md` file in `_posts/` and regenerates the post grid and featured post section in `blog.html`.
+- **Blog post pages** — generates a full HTML page at `blog/SLUG.html` for each post, using `blog/arch-linux-ventoy.html` as the template.
+- **Project detail pages** — generates a full HTML page at `projects/SLUG.html` for each project, using `projects/job-card-system.html` as the template.
+
+### Running the build locally
+
+If you want to preview changes before pushing:
+
+```bash
+cd /home/hysterical/Desktop/CV
+node build.js
+```
+
+No npm install needed — the script uses only Node.js built-ins.
+
+### Troubleshooting
+
+- If a page does not update, check that the injection comment markers (`<!-- PROJECTS-GRID-START -->` etc.) are still present in the HTML file.
+- The script skips `.gitkeep` files and empty directories gracefully.
+- Netlify uses Node 18+ by default, which matches the `engines` field in `package.json`.
