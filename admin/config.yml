@@ -67,3 +67,77 @@ collections:
           - { label: "Currently Learning", name: "currently_learning", widget: "string" }
           - { label: "Currently Building", name: "currently_building", widget: "string" }
           - { label: "Currently Exploring", name: "currently_exploring", widget: "string" }
+
+  - name: "pages"
+    label: "Pages"
+    files:
+      - file: "_data/about.yml"
+        name: "about"
+        label: "About"
+        fields:
+          - { label: "Intro sentence", name: "story_intro", widget: "string", hint: "One-line intro under the About heading" }
+          - label: "My story paragraphs"
+            name: "story"
+            widget: "list"
+            hint: "Plain paragraphs shown in the My story section"
+          - label: "What I care about"
+            name: "cares"
+            widget: "list"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Text", name: "text", widget: "text" }
+          - label: "Problems I've run into"
+            name: "problems"
+            widget: "list"
+            hint: "Leave challenge empty to hide the card"
+            fields:
+              - { label: "Challenge", name: "challenge", widget: "text" }
+              - { label: "What I did", name: "solution", widget: "text" }
+          - label: "People who helped me grow"
+            name: "people"
+            widget: "list"
+            hint: "Leave name empty to hide the card"
+            fields:
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Role", name: "role", widget: "string" }
+              - { label: "How they helped", name: "note", widget: "text" }
+      - file: "_data/social.yml"
+        name: "social"
+        label: "Social links"
+        fields:
+          - label: "Social links"
+            name: "social"
+            widget: "list"
+            hint: "Leave url empty to hide the link"
+            fields:
+              - { label: "Platform", name: "platform", widget: "string" }
+              - { label: "Handle", name: "handle", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
+      - file: "_data/testimonials.yml"
+        name: "testimonials"
+        label: "Testimonials"
+        fields:
+          - label: "Quotes"
+            name: "quotes"
+            widget: "list"
+            hint: "Leave quote empty to hide the card"
+            fields:
+              - { label: "Quote", name: "quote", widget: "text" }
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Role", name: "role", widget: "string" }
+              - { label: "Initial", name: "initial", widget: "string" }
+      - file: "_data/uses.yml"
+        name: "uses"
+        label: "Uses"
+        fields:
+          - label: "Categories"
+            name: "categories"
+            widget: "list"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - label: "Items"
+                name: "items"
+                widget: "list"
+                fields:
+                  - { label: "Name", name: "name", widget: "string" }
+                  - { label: "Description", name: "description", widget: "text" }

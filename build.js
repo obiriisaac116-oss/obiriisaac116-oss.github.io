@@ -128,6 +128,88 @@ function parseSettingsYml(text) {
   return settings;
 }
 
+// Parse a YAML subset with one extra nesting level (lists of maps whose
+// fields may themselves hold lists of maps, e.g. uses.yml categories).
+// Supported shapes:
+//   key: value                    (scalar, quotes stripped, true/false)
+//   key:\n  - item                (flat string list)
+//   key:\n  - field: value\n    field: value   (list of maps)
+//   key:\n  - field:\n      - sub: v        (list of maps with nested list)
+// Multi-line folded scalars (indented non-key continuation lines) are
+// joined onto the previous scalar, like parseSettingsYml.
+function parseStructuredYml(text) {
+  const items = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\r$/, '');
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    items.push({ indent: line.match(/^ */)[0].length, text: trimmed });
+  }
+
+  let i = 0;
+
+  function scalar(rest) {
+    if (rest === 'true') return true;
+    if (rest === 'false') return false;
+    return rest.replace(/^["']|["']$/g, '');
+  }
+
+  function isKeyLine(t) {
+    return /^[A-Za-z0-9_]+\s*:(\s|$)/.test(t);
+  }
+
+  function parseMap(indent) {
+    const obj = {};
+    while (i < items.length && items[i].indent === indent) {
+      const t = items[i].text;
+      if (!isKeyLine(t)) break;
+      const colon = t.indexOf(':');
+      const key = t.slice(0, colon).trim();
+      const rest = t.slice(colon + 1).trim();
+      i++;
+
+      if (rest !== '') {
+        obj[key] = scalar(rest);
+        // Folded continuation: more indented lines that are not keys or list items
+        while (i < items.length && items[i].indent > indent
+               && !items[i].text.startsWith('- ') && !isKeyLine(items[i].text)) {
+          obj[key] = String(obj[key] + ' ' + items[i].text).replace(/\s+/g, ' ').trim();
+          i++;
+        }
+      } else {
+        const next = items[i];
+        if (next && next.indent > indent && next.text.startsWith('- ')) {
+          obj[key] = parseList(next.indent);
+        } else if (next && next.indent > indent && isKeyLine(next.text)) {
+          obj[key] = parseMap(next.indent);
+        } else {
+          obj[key] = '';
+        }
+      }
+    }
+    return obj;
+  }
+
+  function parseList(indent) {
+    const arr = [];
+    while (i < items.length && items[i].indent === indent && items[i].text.startsWith('- ')) {
+      const rest = items[i].text.slice(2).trim();
+      if (isKeyLine(rest)) {
+        // Map item: first field is inline; treat it as a field line at
+        // the indent continuation fields use (item indent + 2).
+        items[i] = { indent: indent + 2, text: rest };
+        arr.push(parseMap(indent + 2));
+      } else {
+        arr.push(scalar(rest));
+        i++;
+      }
+    }
+    return arr;
+  }
+
+  return parseMap(0);
+}
+
 // Inject a setting so it can be re-injected on every build.
 // Values are wrapped in HTML comment markers, e.g. <!--S:your_title-->...<!--/S:your_title-->
 // On the first build the visible placeholder form is replaced; on later
@@ -938,6 +1020,198 @@ function runStepE() {
 }
 
 // ---------------------------------------------------------------------------
+// Step F — About page + contact social (from _data/about.yml, _data/social.yml)
+// ---------------------------------------------------------------------------
+
+function socialEntriesWithUrl(social) {
+  return (Array.isArray(social) ? social : []).filter(s => s.url && s.url !== '#');
+}
+
+function renderSocialCards(social, indent) {
+  const p = ' '.repeat(indent);
+  return socialEntriesWithUrl(social).map(s => {
+    const platform = s.platform || '';
+    const handle = (s.handle && String(s.handle).trim() !== '') ? s.handle : platform;
+    return [
+      `${p}<a href="${escapeHtml(s.url)}" class="card social-card reveal" target="_blank" rel="noopener">`,
+      `${p}  <span class="social-card__platform">${escapeHtml(platform)}</span>`,
+      `${p}  <span class="social-card__handle">${escapeHtml(handle)}</span>`,
+      `${p}</a>`
+    ].join('\n');
+  }).join('\n');
+}
+
+function renderSocialAnchors(social, indent) {
+  const p = ' '.repeat(indent);
+  return socialEntriesWithUrl(social).map(s =>
+    `${p}<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.platform || '')}</a>`
+  ).join('\n');
+}
+
+function runStepF() {
+  const aboutText = readFile(path.join(ROOT, '_data', 'about.yml'));
+  const socialText = readFile(path.join(ROOT, '_data', 'social.yml'));
+
+  const about = aboutText ? parseStructuredYml(aboutText) : null;
+  if (!about) console.log('[Step F] _data/about.yml not found, skipping about injection.');
+
+  const social = socialText ? (parseStructuredYml(socialText).social || []) : [];
+  if (!socialText) console.log('[Step F] _data/social.yml not found, skipping social injection.');
+
+  if (about) {
+    const aboutPath = path.join(ROOT, 'about.html');
+    let html = readFile(aboutPath);
+    if (!html) {
+      console.log('[Step F] about.html not found, skipping.');
+    } else {
+      // 1. Intro sentence (idempotent settings marker)
+      html = injectSetting(html, 'story_intro', '[PLACEHOLDER — one-line intro sentence]', about.story_intro || '');
+
+      // 2. Story paragraphs
+      const storyParas = (Array.isArray(about.story) ? about.story : [])
+        .map(p => `        <p>${escapeHtml(p)}</p>`)
+        .join('\n');
+      html = injectZone(html, '<!-- ABOUT-STORY-START -->', '<!-- ABOUT-STORY-END -->',
+        storyParas || '        <!-- no story yet -->');
+
+      // 3. What I care about
+      const caresCards = (Array.isArray(about.cares) ? about.cares : []).map(c => [
+        `        <div class="card reveal" style="padding:24px;">`,
+        `          <h3 style="margin-bottom:12px;">${escapeHtml(c.title || '')}</h3>`,
+        `          <p>${escapeHtml(c.text || '')}</p>`,
+        `        </div>`
+      ].join('\n')).join('\n');
+      html = injectZone(html, '<!-- ABOUT-CARES-START -->', '<!-- ABOUT-CARES-END -->',
+        caresCards || '        <!-- no cares yet -->');
+
+      // 4. Problems (only cards with a non-empty challenge)
+      const problemCards = (Array.isArray(about.problems) ? about.problems : [])
+        .filter(p => p.challenge && String(p.challenge).trim() !== '')
+        .map(p => [
+          `        <div class="card problem-card reveal">`,
+          `          <p class="label">The challenge</p>`,
+          `          <p>${escapeHtml(p.challenge)}</p>`,
+          `          <p class="label" style="margin-top:12px;">What I did</p>`,
+          `          <p>${escapeHtml(p.solution || '')}</p>`,
+          `        </div>`
+        ].join('\n')).join('\n');
+      html = injectZone(html, '<!-- ABOUT-PROBLEMS-START -->', '<!-- ABOUT-PROBLEMS-END -->',
+        problemCards || '        <!-- no problems yet -->');
+
+      // 5. People (only cards with a non-empty name)
+      const peopleCards = (Array.isArray(about.people) ? about.people : [])
+        .filter(p => p.name && String(p.name).trim() !== '')
+        .map(p => {
+          const lines = [
+            `        <div class="card people-card reveal">`,
+            `          <div class="avatar">${escapeHtml(String(p.name).charAt(0).toUpperCase())}</div>`,
+            `          <strong>${escapeHtml(p.name)}</strong>`,
+            `          <span class="text-muted">${escapeHtml(p.role || '')}</span>`
+          ];
+          if (p.note && String(p.note).trim() !== '') {
+            lines.push(`          <p>${escapeHtml(p.note)}</p>`);
+          }
+          lines.push(`        </div>`);
+          return lines.join('\n');
+        }).join('\n');
+      html = injectZone(html, '<!-- ABOUT-PEOPLE-START -->', '<!-- ABOUT-PEOPLE-END -->',
+        peopleCards || '        <!-- no people yet -->');
+
+      // 6. Social cards (only entries with a usable url)
+      const socialCards = renderSocialCards(social, 8);
+      html = injectZone(html, '<!-- ABOUT-SOCIAL-START -->', '<!-- ABOUT-SOCIAL-END -->',
+        socialCards || '        <!-- no social links yet -->');
+
+      writeFile(aboutPath, html);
+      console.log('[Step F] Injected about zones into about.html');
+    }
+  }
+
+  if (socialText) {
+    const contactPath = path.join(ROOT, 'contact.html');
+    let contact = readFile(contactPath);
+    if (contact) {
+      const anchors = renderSocialAnchors(social, 10);
+      contact = injectZone(contact, '<!-- CONTACT-SOCIAL-START -->', '<!-- CONTACT-SOCIAL-END -->',
+        anchors || '          <!-- no social links yet -->');
+      writeFile(contactPath, contact);
+      console.log('[Step F] Injected contact social links into contact.html');
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Step G — Testimonials (index.html) + Uses (uses.html)
+// ---------------------------------------------------------------------------
+
+function runStepG() {
+  const tText = readFile(path.join(ROOT, '_data', 'testimonials.yml'));
+  const uText = readFile(path.join(ROOT, '_data', 'uses.yml'));
+
+  // Testimonials → QUOTES zone in index.html
+  if (tText) {
+    const quotes = parseStructuredYml(tText).quotes || [];
+    const figures = (Array.isArray(quotes) ? quotes : [])
+      .filter(q => q.quote && String(q.quote).trim() !== '')
+      .map(q => [
+        `        <figure class="quote-card card reveal">`,
+        `          <blockquote>"${escapeHtml(q.quote)}"</blockquote>`,
+        `          <figcaption>`,
+        `            <div class="avatar">${escapeHtml(q.initial || (q.name || '?').charAt(0).toUpperCase())}</div>`,
+        `            <div>`,
+        `              <strong>${escapeHtml(q.name || '')}</strong>`,
+        `              <div class="text-muted">${escapeHtml(q.role || '')}</div>`,
+        `            </div>`,
+        `          </figcaption>`,
+        `        </figure>`
+      ].join('\n')).join('\n');
+
+    const indexPath = path.join(ROOT, 'index.html');
+    const indexHtml = readFile(indexPath);
+    if (indexHtml) {
+      const updated = injectZone(indexHtml, '<!-- QUOTES-START -->', '<!-- QUOTES-END -->',
+        figures || '        <!-- no quotes yet -->');
+      writeFile(indexPath, updated);
+      console.log('[Step G] Injected quotes zone into index.html');
+    }
+  } else {
+    console.log('[Step G] _data/testimonials.yml not found, skipping quotes injection.');
+  }
+
+  // Uses → USES zone in uses.html
+  if (uText) {
+    const categories = parseStructuredYml(uText).categories || [];
+    const articles = (Array.isArray(categories) ? categories : []).map(cat => {
+      const items = (Array.isArray(cat.items) ? cat.items : [])
+        .filter(it => it.name && String(it.name).trim() !== '');
+      if (items.length === 0) return null;
+      const lis = items.map(it =>
+        `        <li><strong>${escapeHtml(it.name)}</strong> — ${escapeHtml(it.description || '')}</li>`
+      ).join('\n');
+      return [
+        `    <article class="card uses-card">`,
+        `      <h2>${escapeHtml(cat.title || '')}</h2>`,
+        `      <ul>`,
+        lis,
+        `      </ul>`,
+        `    </article>`
+      ].join('\n');
+    }).filter(Boolean).join('\n');
+
+    const usesPath = path.join(ROOT, 'uses.html');
+    const usesHtml = readFile(usesPath);
+    if (usesHtml) {
+      const updated = injectZone(usesHtml, '<!-- USES-START -->', '<!-- USES-END -->',
+        articles || '    <!-- no uses yet -->');
+      writeFile(usesPath, updated);
+      console.log('[Step G] Injected uses zone into uses.html');
+    }
+  } else {
+    console.log('[Step G] _data/uses.yml not found, skipping uses injection.');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -975,6 +1249,20 @@ try {
   runStepE();
 } catch (err) {
   console.error('[Step E] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepF();
+} catch (err) {
+  console.error('[Step F] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepG();
+} catch (err) {
+  console.error('[Step G] Error:', err.message);
   process.exit(1);
 }
 

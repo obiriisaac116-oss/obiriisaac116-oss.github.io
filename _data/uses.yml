@@ -1,0 +1,29 @@
+categories:
+  - title: "Hardware"
+    items:
+      - name: "HP EliteBook 745 G6"
+        description: "the machine I do all my work on"
+  - title: "Operating system"
+    items:
+      - name: "Arch Linux"
+        description: "I installed it myself using a Ventoy USB"
+      - name: "KDE Plasma"
+        description: "the desktop environment"
+  - title: "Data stack"
+    items:
+      - name: "Python"
+        description: "for analysis, automation, and scripting"
+      - name: "RStudio"
+        description: "for statistical analysis and visualisation"
+      - name: "Excel"
+        description: "for cleaning and quick analysis"
+      - name: "Apache Superset"
+        description: "for dashboards"
+  - title: "Cloud & infrastructure"
+    items:
+      - name: "Docker"
+        description: "for containerising applications"
+      - name: "Netlify"
+        description: "hosting this site"
+      - name: "GitHub"
+        description: "version control and collaboration"
