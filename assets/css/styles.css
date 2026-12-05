@@ -29,6 +29,11 @@
   --shadow-lg: 0 12px 24px rgba(20, 32, 31, 0.12);
   --nav-bg: rgba(247, 248, 245, 0.8);
   --hero-glow: #E1F5EE;
+  --term-bg: #1B2422;
+  --term-text: #A9B8B4;
+  --term-dot-red: #FF5F56;
+  --term-dot-yellow: #FFBD2E;
+  --term-dot-green: #27C93F;
 }
 
 /* === Dark mode === */
@@ -53,6 +58,11 @@
   --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.5);
   --nav-bg: rgba(15, 22, 20, 0.8);
   --hero-glow: #12352C;
+  --term-bg: #1B2422;
+  --term-text: #A9B8B4;
+  --term-dot-red: #FF5F56;
+  --term-dot-yellow: #FFBD2E;
+  --term-dot-green: #27C93F;
 }
 
 /* === Reset === */
@@ -321,13 +331,14 @@ small {
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-.revealed {
+.js .reveal.revealed {
   opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .js .reveal,
+  .js .reveal.revealed {
     opacity: 1;
     transform: none;
     transition: none;
@@ -507,7 +518,7 @@ small {
 
 /* Terminal window: dark box with traffic-light dots and prompt */
 .shape-term {
-  background: #1B2422;
+  background: var(--term-bg);
   border-radius: 10px;
   padding: 14px 18px;
   display: flex;
@@ -528,14 +539,14 @@ small {
   border-radius: 50%;
 }
 
-.term-dots span:nth-child(1) { background: #ff5f56; }
-.term-dots span:nth-child(2) { background: #ffbd2e; }
-.term-dots span:nth-child(3) { background: #27c93f; }
+.term-dots span:nth-child(1) { background: var(--term-dot-red); }
+.term-dots span:nth-child(2) { background: var(--term-dot-yellow); }
+.term-dots span:nth-child(3) { background: var(--term-dot-green); }
 
 .term-prompt {
   font-family: 'Courier New', monospace;
   font-size: 14px;
-  color: #A9B8B4;
+  color: var(--term-text);
 }
 
 /* === CTA Block === */
