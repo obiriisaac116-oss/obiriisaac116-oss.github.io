@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap');
+
+body {
+  background: #F7F8F5;
+  color: #14201F;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+label, .nc-entry-editor-toolbar, .nc-toolbar-container {
+  font-family: 'Space Grotesk', Inter, sans-serif;
+}
+
+.nc-entry-editor-toolbar button,
+.nc-appbar-button,
+button[class*='nc-'] {
+  font-family: Inter, sans-serif;
+}
+
+.nc-appace-action,
+button[class*='nc-'] {
+  color: #0F6E56;
+}
+
+.nc-entry-editor-toolbar button[class*='active'],
+[class*='nc-'][class*='active'],
+[class*='nc-'][aria-selected='true'] {
+  color: #0F6E56;
+}
+
+.nc-entry-editor-toolbar [class*='active']::after,
+[class*='nc-tab']::after {
+  background: #0F6E56;
+}
+
+.nc-icon, .nc-icon * {
+  color: #0F6E56;
+}
+
+[class*='nc-card'],
+[class*='nc-panel'],
+[class*='nc-entry-editor'] > div {
+  background: #FFFFFF;
+  border: 1px solid #E4E7E2;
+  border-radius: 12px;
+}
+
+[class*='nc-sidebar'] {
+  background: #FFFFFF;
+  border-right: 1px solid #E4E7E2;
+}
+
+[class*='nc-'] a {
+  color: #0F6E56;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0F1614;
+    color: #E6EAE7;
+  }
+
+  [class*='nc-card'],
+  [class*='nc-panel'],
+  [class*='nc-sidebar'] {
+    background: #16211E;
+    border-color: #1F2D29;
+  }
+}
