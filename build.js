@@ -1043,6 +1043,15 @@ function runStepE() {
       `$1${summary}$2`
     );
 
+    // 3b. Drafts get a previewable page that search engines ignore
+    // (same convention as Step D for draft posts)
+    if (project.isDraft) {
+      page = page.replace(
+        /(<meta name="description" content="[^"]*">)/,
+        `$1\n  <meta name="robots" content="noindex">`
+      );
+    }
+
     // 4. og:description
     page = page.replace(
       /(<meta property="og:description" content=")[^"]*(")/,
@@ -1162,7 +1171,11 @@ function runStepE() {
 
     const outPath = path.join(ROOT, 'projects', `${project.slug}.html`);
     writeFile(outPath, page);
-    console.log(`[Step E] Generated projects/${project.slug}.html`);
+    if (project.isDraft) {
+      console.log(`[Step E] Generated draft projects/${project.slug}.html (noindex, not listed)`);
+    } else {
+      console.log(`[Step E] Generated projects/${project.slug}.html`);
+    }
   }
 
   // The template page is live too — refresh its Next-project zone
