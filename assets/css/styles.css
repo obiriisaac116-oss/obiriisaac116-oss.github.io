@@ -115,6 +115,35 @@ main {
   flex: 1;
 }
 
+/* No horizontal scroll on small viewports. overflow-x: clip keeps
+   position: sticky working (unlike overflow-x: hidden). */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Long unbreakable strings (URLs, handles) must not blow up cards. */
+.post-card__body,
+.card__body,
+.card p,
+.card h3,
+.pill,
+.cv-entry,
+.contact-info-card a,
+.social-card__handle,
+.project-details dd,
+.project-details dt,
+.uses-card li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Any code block must scroll inside its own box, never the page. */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -656,6 +685,8 @@ small {
   text-decoration: none;
   font-size: 15px;
   font-weight: 500;
+  display: inline-block;
+  padding: 10px 0 6px;
 }
 
 .link-arrow:hover {
@@ -668,6 +699,7 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 14px;
@@ -762,8 +794,11 @@ small {
 }
 
 .btn-theme {
+  display: inline-flex;
+  align-items: center;
   font-size: 13px;
-  padding: 6px 14px;
+  padding: 6px 16px;
+  min-height: 44px;
   border-radius: 999px;
   border: 1.5px solid var(--border);
   background: transparent;
@@ -885,6 +920,7 @@ small {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  row-gap: 12px;
 }
 
 .footer__copy {
@@ -895,12 +931,16 @@ small {
 .footer__links {
   display: flex;
   gap: 20px;
+  flex-wrap: wrap;
+  row-gap: 12px;
 }
 
 .footer__links a {
   font-size: 14px;
   color: var(--text-soft);
   text-decoration: none;
+  display: inline-block;
+  padding: 10px 0;
 }
 
 .footer__links a:hover {
@@ -983,13 +1023,13 @@ small {
   gap: 24px;
 }
 
-@media (max-width: 1023px) and (min-width: 601px) {
+@media (max-width: 1023px) and (min-width: 641px) {
   .projects-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .projects-grid {
     grid-template-columns: 1fr;
   }
@@ -1002,14 +1042,28 @@ small {
   gap: 24px;
 }
 
-@media (max-width: 1023px) and (min-width: 601px) {
+@media (max-width: 1023px) and (min-width: 641px) {
   .post-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .post-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Related posts (Keep-reading) grid === */
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+}
+
+@media (max-width: 640px) {
+  .related-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1060,6 +1114,10 @@ small {
   padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .browser-body {
@@ -1219,7 +1277,13 @@ small {
   gap: 24px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1023px) and (min-width: 641px) {
+  .right-now-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
   .right-now-grid {
     grid-template-columns: 1fr;
   }
@@ -1253,7 +1317,7 @@ small {
   gap: 24px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .people-grid {
     grid-template-columns: 1fr;
   }
@@ -1276,6 +1340,12 @@ small {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .social-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .social-card {
@@ -1518,7 +1588,8 @@ small {
   color: var(--accent-link);
   font-size: 14px;
   text-decoration: none;
-  padding-left: 10px;
+  display: block;
+  padding: 10px 2px 10px 10px;
   border-left: 2px solid transparent;
 }
 
@@ -1554,8 +1625,11 @@ small {
 }
 
 .btn-copy {
+  display: inline-flex;
+  align-items: center;
   font-size: 12px;
-  padding: 4px 10px;
+  padding: 8px 12px;
+  min-height: 44px;
   border: 1px solid #2B3835;
   border-radius: 6px;
   background: transparent;
@@ -1639,7 +1713,7 @@ small {
   margin-block: 48px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .uses-grid {
     grid-template-columns: 1fr;
   }
@@ -1697,7 +1771,7 @@ small {
   border-radius: 20px;
 }
 
-@media (max-width: 759px) {
+@media (max-width: 900px) {
   .cv-sheet {
     grid-template-columns: 1fr;
     padding: 28px;
@@ -1880,6 +1954,8 @@ small {
   color: var(--accent-link);
   font-size: 15px;
   text-decoration: none;
+  display: inline-block;
+  padding: 10px 0 4px;
 }
 
 .contact-info-card a:hover {
@@ -1901,6 +1977,8 @@ small {
   color: var(--accent-link);
   font-size: 14px;
   text-decoration: none;
+  display: inline-block;
+  padding: 10px 4px 10px 0;
 }
 
 .social-links a:hover {
@@ -1970,6 +2048,7 @@ small {
 .quick-links {
   display: flex;
   gap: 24px;
+  row-gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 8px;
@@ -1979,6 +2058,8 @@ small {
   color: var(--accent-link);
   font-size: 14px;
   text-decoration: none;
+  display: inline-block;
+  padding: 10px 0;
 }
 
 .quick-links a:hover {
