@@ -9,14 +9,14 @@ education:
       Principles, Critical Thinking.
 experience:
   - role: Industrial Attachment — Technical Department
-    period: 2025,2026
+    period: "2026"
     org: Ghana Armed Forces (Burma Camp)
     description: Built internal tools including the job card system — a digital
       repair-booking system with an approval workflow and notifications.
 projects:
   - name: Job Card System
     description: digital repair booking system
-    url: projects/job-card-system.html
+    url: ghq-dit-jobcard.onrender.com
   - name: HealthAssist
     description: symptom-checker web app
     url: "#"
