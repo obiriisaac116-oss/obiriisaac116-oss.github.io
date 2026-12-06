@@ -1,33 +1,28 @@
-summary: "Data analyst, cloud engineer and Linux administrator based in Takoradi, Ghana. I build data tools and reliable infrastructure, and I'm completing a BTECH in IT (Data Analysis and Management) at Takoradi Technical University."
+summary: Data analyst, cloud engineer and Linux administrator based in Takoradi,
+  Ghana. I build data tools and reliable infrastructure, and I'm completing a
+  BTECH in IT (Data Analysis and Management) at Takoradi Technical University.
 education:
-  - school: "Takoradi Technical University"
-    programme: "BTECH IT (Data Analysis and Management)"
+  - school: Takoradi Technical University
+    programme: BTECH IT (Data Analysis and Management)
     years: "4"
-    coursework: "Web Development, Database Design, Geomorphology, Management Principles, Critical Thinking."
+    coursework: Web Development, Database Design, Geomorphology, Management
+      Principles, Critical Thinking.
 experience:
-  - role: "Industrial Attachment — Technical Department"
-    period: "2026"
-    org: ""
-    description: "Built internal tools including the job card system — a digital repair-booking system with an approval workflow and notifications."
+  - role: Industrial Attachment — Technical Department
+    period: 2025,2026
+    org: Ghana Armed Forces (Burma Camp)
+    description: Built internal tools including the job card system — a digital
+      repair-booking system with an approval workflow and notifications.
 projects:
-  - name: "Job Card System"
-    description: "digital repair booking system"
-    url: "projects/job-card-system.html"
-  - name: "HealthAssist"
-    description: "symptom-checker web app"
+  - name: Job Card System
+    description: digital repair booking system
+    url: projects/job-card-system.html
+  - name: HealthAssist
+    description: symptom-checker web app
     url: "#"
-  - name: "Past Questions Hub"
-    description: "exam question archive"
+  - name: Past Questions Hub
+    description: exam question archive
     url: "#"
 languages:
-  - "English"
-certs:
-  - name: ""
-    issuer: ""
-    year: ""
-  - name: ""
-    issuer: ""
-    year: ""
-  - name: ""
-    issuer: ""
-    year: ""
+  - English
+certs: []
