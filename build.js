@@ -387,12 +387,17 @@ function readMdFiles(dir) {
     const slug = filename.replace(/\.md$/, '');
     const isDraft = parsed.data.draft === true || parsed.data.draft === 'true';
     if (isDraft) {
-      console.log(`[Info] Skipping draft: ${filename}`);
-      continue;
+      console.log(`[Info] Draft detected: ${filename} (page generated, not listed)`);
     }
-    results.push({ slug, filename, data: parsed.data, body: parsed.body });
+    results.push({ slug, filename, data: parsed.data, body: parsed.body, isDraft });
   }
   return results;
+}
+
+// Only the entries that should appear in grids, sitemap and feed.
+// Draft pages still generate (runStepD/runStepE), but are never listed.
+function nonDrafts(list) {
+  return list.filter(p => !p.isDraft);
 }
 
 // ---------------------------------------------------------------------------
@@ -455,7 +460,7 @@ function buildProjectCard(project) {
 
 function runStepB() {
   const projectsDir = path.join(ROOT, '_projects');
-  const projects = readMdFiles(projectsDir);
+  const projects = nonDrafts(readMdFiles(projectsDir));
 
   const projectsHtmlPath = path.join(ROOT, 'projects.html');
   const indexHtmlPath = path.join(ROOT, 'index.html');
@@ -464,13 +469,14 @@ function runStepB() {
   let indexHtml = readFile(indexHtmlPath);
 
   if (projects.length === 0) {
-    console.log('[Step B] No projects found — injecting placeholder comment.');
+    console.log('[Step B] No projects found — injecting empty state.');
+    const emptyState = '<p class="text-muted" style="text-align:center; grid-column:1/-1;">My first project case study is coming soon.</p>';
     if (projectsHtml) {
-      projectsHtml = injectZone(projectsHtml, '<!-- PROJECTS-GRID-START -->', '<!-- PROJECTS-GRID-END -->', '<!-- no projects yet -->');
+      projectsHtml = injectZone(projectsHtml, '<!-- PROJECTS-GRID-START -->', '<!-- PROJECTS-GRID-END -->', emptyState);
       writeFile(projectsHtmlPath, projectsHtml);
     }
     if (indexHtml) {
-      indexHtml = injectZone(indexHtml, '<!-- FEATURED-PROJECTS-START -->', '<!-- FEATURED-PROJECTS-END -->', '<!-- no projects yet -->');
+      indexHtml = injectZone(indexHtml, '<!-- FEATURED-PROJECTS-START -->', '<!-- FEATURED-PROJECTS-END -->', emptyState);
       writeFile(indexHtmlPath, indexHtml);
     }
     return;
@@ -564,9 +570,28 @@ function buildIndexPostCard(post) {
 </article>`;
 }
 
+// Set or refresh data-posts-count on the #postGrid element in blog.html.
+function setPostGridCount(blogHtml, count) {
+  if (new RegExp('id="postGrid"[^>]*data-posts-count="\\d+"').test(blogHtml)) {
+    return blogHtml.replace(/(id="postGrid"[^>]*data-posts-count=")\d+(")/, `$1${count}$2`);
+  }
+  return blogHtml.replace('id="postGrid"', `id="postGrid" data-posts-count="${count}"`);
+}
+
+// Show or hide the load-more button depending on whether posts exist.
+// Always rewrites the attribute so repeated builds never stack it.
+function setLoadMoreVisibility(blogHtml, hasPosts) {
+  const btnRe = /<button([^>]*id="loadMorePosts"[^>]*)>/;
+  const m = blogHtml.match(btnRe);
+  if (!m) return blogHtml;
+  let attrs = m[1].replace(/\s+hidden\b/g, '');
+  if (!hasPosts) attrs += ' hidden';
+  return blogHtml.replace(btnRe, `<button${attrs}>`);
+}
+
 function runStepC() {
   const postsDir = path.join(ROOT, '_posts');
-  const posts = readMdFiles(postsDir);
+  const posts = nonDrafts(readMdFiles(postsDir));
 
   const blogHtmlPath = path.join(ROOT, 'blog.html');
   const indexHtmlPath = path.join(ROOT, 'index.html');
@@ -575,14 +600,16 @@ function runStepC() {
   let indexHtml = readFile(indexHtmlPath);
 
   if (posts.length === 0) {
-    console.log('[Step C] No posts found — injecting placeholder comment.');
+    console.log('[Step C] No posts found — injecting empty state.');
     if (blogHtml) {
-      blogHtml = injectZone(blogHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', '<!-- no posts yet -->');
-      blogHtml = injectZone(blogHtml, '<!-- POSTS-GRID-START -->', '<!-- POSTS-GRID-END -->', '<!-- no posts yet -->');
+      blogHtml = injectZone(blogHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', '<p class="text-muted" style="text-align:center; grid-column:1/-1;">No posts yet. The first one is on its way.</p>');
+      blogHtml = injectZone(blogHtml, '<!-- POSTS-GRID-START -->', '<!-- POSTS-GRID-END -->', '<p class="text-muted" style="text-align:center; grid-column:1/-1;">No posts yet. The first one is on its way.</p>');
+      blogHtml = setPostGridCount(blogHtml, 0);
+      blogHtml = setLoadMoreVisibility(blogHtml, false);
       writeFile(blogHtmlPath, blogHtml);
     }
     if (indexHtml) {
-      indexHtml = injectZone(indexHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', '<!-- no posts yet -->');
+      indexHtml = injectZone(indexHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', 'My first post is coming soon — watch this space.');
       writeFile(indexHtmlPath, indexHtml);
     }
     return;
@@ -603,8 +630,10 @@ function runStepC() {
   if (blogHtml) {
     blogHtml = injectZone(blogHtml, '<!-- FEATURED-POST-START -->', '<!-- FEATURED-POST-END -->', featuredHtml);
     blogHtml = injectZone(blogHtml, '<!-- POSTS-GRID-START -->', '<!-- POSTS-GRID-END -->', gridHtml);
+    blogHtml = setPostGridCount(blogHtml, posts.length);
+    blogHtml = setLoadMoreVisibility(blogHtml, true);
     writeFile(blogHtmlPath, blogHtml);
-    console.log(`[Step C] Wrote ${posts.length} post card(s) to blog.html`);
+    console.log(`[Step C] Wrote ${posts.length} post card(s) to blog.html (data-posts-count=${posts.length})`);
   }
 
   if (indexHtml) {
@@ -722,19 +751,64 @@ function generateToc(html) {
 // Step D — Generate blog post pages
 // ---------------------------------------------------------------------------
 
+// Build the 2 related posts for a Keep-reading zone: prefer same-topic
+// non-draft posts, then top up with the most recent others.
+function buildRelatedPosts(currentPost, posts) {
+  const candidates = nonDrafts(posts)
+    .filter(p => p.slug !== currentPost.slug)
+    .sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')));
+
+  const topic = String(currentPost.data.topic || '').toLowerCase();
+  const sameTopic = candidates.filter(
+    p => String(p.data.topic || '').toLowerCase() === topic
+  );
+  const picked = sameTopic.slice(0, 2);
+  if (picked.length < 2) {
+    for (const c of candidates) {
+      if (picked.length >= 2) break;
+      if (!picked.includes(c)) picked.push(c);
+    }
+  }
+
+  if (picked.length === 0) {
+    return '<p class="text-muted">More posts coming soon.</p>';
+  }
+
+  return picked.map(post => {
+    const d = post.data;
+    const tint = d.thumbnail_tint || 'teal';
+    const shape = shapeFor(d.topic);
+    const title = d.title || post.slug;
+    const topicPill = d.topic || '';
+    return `<article class="card post-card reveal">
+  <div class="thumb thumb--${tint} thumb--${shape}">
+    ${thumbInner(shape)}
+  </div>
+  <div class="post-card__body">
+    <span class="pill">${topicPill}</span>
+    <h3>${title}</h3>
+    <a href="${post.slug}.html" class="link-arrow">Read post →</a>
+  </div>
+</article>`;
+  }).join('\n');
+}
+
 function runStepD() {
   const postsDir = path.join(ROOT, '_posts');
   const posts = readMdFiles(postsDir);
 
-  if (posts.length === 0) {
-    console.log('[Step D] No posts found, skipping blog page generation.');
+  const templatePath = path.join(ROOT, 'blog', 'arch-linux-ventoy.html');
+  let template = readFile(templatePath);
+  if (!template) {
+    console.log('[Step D] Template blog/arch-linux-ventoy.html not found, skipping.');
     return;
   }
 
-  const templatePath = path.join(ROOT, 'blog', 'arch-linux-ventoy.html');
-  const template = readFile(templatePath);
-  if (!template) {
-    console.log('[Step D] Template blog/arch-linux-ventoy.html not found, skipping.');
+  if (posts.length === 0) {
+    console.log('[Step D] No posts found, skipping blog page generation.');
+    // Still refresh the template's Keep-reading zone (muted line).
+    template = injectZone(template, '<!-- RELATED-POSTS-START -->', '<!-- RELATED-POSTS-END -->', '<p class="text-muted">More posts coming soon.</p>');
+    writeFile(templatePath, template);
     return;
   }
 
@@ -769,6 +843,14 @@ function runStepD() {
       /(<meta name="description" content=")[^"]*(")/,
       `$1${summary}$2`
     );
+
+    // 2b. Drafts get a previewable page that search engines ignore
+    if (post.isDraft) {
+      page = page.replace(
+        /(<meta name="description" content="[^"]*">)/,
+        `$1\n  <meta name="robots" content="noindex">`
+      );
+    }
 
     // 3. og:title
     page = page.replace(
@@ -843,31 +925,88 @@ function runStepD() {
       `<div class="thumb thumb--${tint} cover-panel thumb--${coverShape}">\n${thumbInner(coverShape, 6)}\n    </div>`
     );
 
+    // Keep-reading zone: 2 related non-draft posts
+    page = injectZone(page, '<!-- RELATED-POSTS-START -->', '<!-- RELATED-POSTS-END -->', buildRelatedPosts(post, posts));
+
     const outPath = path.join(ROOT, 'blog', `${post.slug}.html`);
     writeFile(outPath, page);
-    console.log(`[Step D] Generated blog/${post.slug}.html`);
+    if (post.isDraft) {
+      console.log(`[Step D] Generated blog/${post.slug}.html (noindex, not listed)`);
+    } else {
+      console.log(`[Step D] Generated blog/${post.slug}.html`);
+    }
   }
+
+  // The template page is live too — fill its Keep-reading zone with the
+  // 2 most recent non-draft posts overall (or the muted line).
+  const recent = nonDrafts(posts)
+    .slice()
+    .sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')))
+    .slice(0, 2);
+  if (recent.length === 0) {
+    template = injectZone(template, '<!-- RELATED-POSTS-START -->', '<!-- RELATED-POSTS-END -->', '<p class="text-muted">More posts coming soon.</p>');
+  } else {
+    template = injectZone(template, '<!-- RELATED-POSTS-START -->', '<!-- RELATED-POSTS-END -->', recent.map(post => {
+      const d = post.data;
+      const tint = d.thumbnail_tint || 'teal';
+      const shape = shapeFor(d.topic);
+      return `<article class="card post-card reveal">
+  <div class="thumb thumb--${tint} thumb--${shape}">
+    ${thumbInner(shape)}
+  </div>
+  <div class="post-card__body">
+    <span class="pill">${d.topic || ''}</span>
+    <h3>${d.title || post.slug}</h3>
+    <a href="${post.slug}.html" class="link-arrow">Read post →</a>
+  </div>
+</article>`;
+    }).join('\n'));
+  }
+  writeFile(templatePath, template);
+  console.log('[Step D] Refreshed Keep-reading zone in blog/arch-linux-ventoy.html');
 }
 
 // ---------------------------------------------------------------------------
 // Step E — Generate project detail pages
 // ---------------------------------------------------------------------------
 
+// The "Next project" card for a project page: alphabetically-next non-draft
+// project, wrapping; with a single project, a back-to-all card instead.
+function nextProjectLink(currentSlug, orderedList) {
+  if (!orderedList || orderedList.length === 0 || orderedList.length === 1) {
+    return '<a href="../projects.html" class="next-project card reveal"><span class="text-muted">Back to all projects</span><span class="next-project__title">All projects →</span></a>';
+  }
+  let idx = orderedList.findIndex(p => p.slug === currentSlug);
+  if (idx === -1) idx = -1; // current not listed (draft) → wrap to first
+  const next = orderedList[(idx + 1) % orderedList.length];
+  const title = next.data.title || next.slug;
+  const summary = next.data.summary || '';
+  return `<a href="${next.slug}.html" class="next-project card reveal"><span class="text-muted">Next project</span><span class="next-project__title">${title} →</span><p class="text-muted" style="margin-top:8px;">${summary}</p></a>`;
+}
+
 function runStepE() {
   const projectsDir = path.join(ROOT, '_projects');
   const projects = readMdFiles(projectsDir);
 
-  if (projects.length === 0) {
-    console.log('[Step E] No projects found, skipping project page generation.');
-    return;
-  }
-
   const templatePath = path.join(ROOT, 'projects', 'job-card-system.html');
-  const template = readFile(templatePath);
+  let template = readFile(templatePath);
   if (!template) {
     console.log('[Step E] Template projects/job-card-system.html not found, skipping.');
     return;
   }
+
+  if (projects.length === 0) {
+    console.log('[Step E] No projects found, skipping project page generation.');
+    // Still refresh the template's Next-project zone (back to all).
+    template = injectZone(template, '<!-- NEXT-PROJECT-START -->', '<!-- NEXT-PROJECT-END -->', nextProjectLink('job-card-system', []));
+    writeFile(templatePath, template);
+    return;
+  }
+
+  // Non-draft projects in alphabetical order, for the Next-project chain
+  const orderedProjectList = nonDrafts(projects)
+    .slice()
+    .sort((a, b) => a.slug.localeCompare(b.slug, undefined, { sensitivity: 'base' }));
 
   for (const project of projects) {
     if (project.slug === 'job-card-system') {
@@ -1018,9 +1157,51 @@ function runStepE() {
       );
     }
 
+    // Next-project zone: alphabetically-next non-draft project
+    page = injectZone(page, '<!-- NEXT-PROJECT-START -->', '<!-- NEXT-PROJECT-END -->', nextProjectLink(project.slug, orderedProjectList));
+
     const outPath = path.join(ROOT, 'projects', `${project.slug}.html`);
     writeFile(outPath, page);
     console.log(`[Step E] Generated projects/${project.slug}.html`);
+  }
+
+  // The template page is live too — refresh its Next-project zone
+  // (the template's own slug is the current project).
+  template = injectZone(template, '<!-- NEXT-PROJECT-START -->', '<!-- NEXT-PROJECT-END -->', nextProjectLink('job-card-system', orderedProjectList));
+  writeFile(templatePath, template);
+  console.log('[Step E] Refreshed Next-project zone in projects/job-card-system.html');
+}
+
+// ---------------------------------------------------------------------------
+// Orphan cleanup — delete generated HTML with no matching .md
+// ---------------------------------------------------------------------------
+
+function runOrphanCleanup() {
+  const guards = {
+    blog: 'arch-linux-ventoy.html',
+    projects: 'job-card-system.html'
+  };
+
+  for (const dir of ['blog', 'projects']) {
+    const mdDir = path.join(ROOT, '_' + (dir === 'blog' ? 'posts' : 'projects'));
+    const slugs = new Set();
+    if (fs.existsSync(mdDir)) {
+      for (const f of fs.readdirSync(mdDir).filter(f => f.endsWith('.md') && f !== '.gitkeep')) {
+        // (drafts included — their preview pages must survive)
+        slugs.add(f.replace(/\.md$/, ''));
+      }
+    }
+
+    const htmlDir = path.join(ROOT, dir);
+    if (!fs.existsSync(htmlDir)) continue;
+    for (const f of fs.readdirSync(htmlDir).filter(f => f.endsWith('.html'))) {
+      if (f === guards[dir]) continue;
+      const slug = f.replace(/\.html$/, '');
+      if (!slugs.has(slug)) {
+        fs.unlinkSync(path.join(htmlDir, f));
+        console.log(`[Orphan] Deleted ${dir}/${f} (no matching .md)`);
+      }
+    }
   }
 }
 
@@ -1421,7 +1602,7 @@ function runStepI() {
     { loc: '/blog/arch-linux-ventoy.html' },
   ];
 
-  const posts = readMdFiles(path.join(ROOT, '_posts'));
+  const posts = nonDrafts(readMdFiles(path.join(ROOT, '_posts')));
   for (const post of posts) {
     const entry = { loc: `/blog/${post.slug}.html` };
     const lastmod = normalizeDate(post.data.date);
@@ -1429,7 +1610,7 @@ function runStepI() {
     urls.push(entry);
   }
 
-  const projects = readMdFiles(path.join(ROOT, '_projects'));
+  const projects = nonDrafts(readMdFiles(path.join(ROOT, '_projects')));
   for (const project of projects) {
     if (project.slug === 'job-card-system') continue; // template, already listed
     const entry = { loc: `/projects/${project.slug}.html` };
@@ -1486,7 +1667,7 @@ function runStepJ() {
     console.log('[Step J] settings.yml not found, using empty channel description.');
   }
 
-  const posts = readMdFiles(path.join(ROOT, '_posts'));
+  const posts = nonDrafts(readMdFiles(path.join(ROOT, '_posts')));
   posts.sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')));
 
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -1552,6 +1733,13 @@ try {
   runStepE();
 } catch (err) {
   console.error('[Step E] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runOrphanCleanup();
+} catch (err) {
+  console.error('[Orphan] Error:', err.message);
   process.exit(1);
 }
 
