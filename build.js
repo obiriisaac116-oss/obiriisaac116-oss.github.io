@@ -1340,6 +1340,181 @@ function runStepH() {
 }
 
 // ---------------------------------------------------------------------------
+// Step I — Sitemap generation
+// ---------------------------------------------------------------------------
+
+const SITE_ORIGIN = 'https://obiriisaac116-oss.github.io';
+const RSS_LINK_TAG = '<link rel="alternate" type="application/rss+xml" title="Hysterical" href="' + SITE_ORIGIN + '/feed.xml">';
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+// Idempotently insert the RSS <link> tag into a page's <head>, right after
+// the canonical link tag. Does nothing if the tag is already present.
+function ensureRssLink(filePath) {
+  let html = readFile(filePath);
+  if (!html) {
+    console.log(`[Step I] Skipping RSS link (not found): ${path.relative(ROOT, filePath)}`);
+    return;
+  }
+  if (html.includes('type="application/rss+xml"')) return;
+  const canonicalRe = /<link rel="canonical" href="[^"]*">\s*/;
+  if (!canonicalRe.test(html)) {
+    console.log(`[Step I] No canonical link in ${path.relative(ROOT, filePath)}, skipping RSS link.`);
+    return;
+  }
+  html = html.replace(canonicalRe, match => match + '\n  ' + RSS_LINK_TAG + '\n  ');
+  writeFile(filePath, html);
+  console.log(`[Step I] Added RSS link to ${path.relative(ROOT, filePath)}`);
+}
+
+// Only list URLs whose page actually exists on disk.
+function urlExistsOnDisk(urlPath) {
+  const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, '');
+  return fs.existsSync(path.join(ROOT, rel));
+}
+
+// Normalize a frontmatter date to YYYY-MM-DD, or null.
+function normalizeDate(dateStr) {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+}
+
+function runStepI() {
+  // 1. Add the RSS <link> to the static pages (idempotent)
+  const staticPages = [
+    'index.html', 'about.html', 'projects.html', 'blog.html', 'uses.html',
+    'cv.html', 'contact.html', '404.html',
+    path.join('projects', 'job-card-system.html'),
+    path.join('blog', 'arch-linux-ventoy.html'),
+  ];
+  for (const rel of staticPages) {
+    ensureRssLink(path.join(ROOT, rel));
+  }
+  // Generated post/project pages inherit the tag from the template, but
+  // ensure it for any page generated before the template was updated.
+  for (const dir of ['blog', 'projects']) {
+    const dirPath = path.join(ROOT, dir);
+    if (!fs.existsSync(dirPath)) continue;
+    for (const f of fs.readdirSync(dirPath).filter(f => f.endsWith('.html'))) {
+      ensureRssLink(path.join(dirPath, f));
+    }
+  }
+
+  // 2. Collect URLs from the same in-memory lists the page steps use
+  const urls = [
+    { loc: '/', priority: '1.0' },
+    { loc: '/about.html' },
+    { loc: '/projects.html' },
+    { loc: '/blog.html' },
+    { loc: '/uses.html' },
+    { loc: '/cv.html' },
+    { loc: '/contact.html' },
+    { loc: '/404.html' },
+    { loc: '/projects/job-card-system.html' },
+    { loc: '/blog/arch-linux-ventoy.html' },
+  ];
+
+  const posts = readMdFiles(path.join(ROOT, '_posts'));
+  for (const post of posts) {
+    const entry = { loc: `/blog/${post.slug}.html` };
+    const lastmod = normalizeDate(post.data.date);
+    if (lastmod) entry.lastmod = lastmod;
+    urls.push(entry);
+  }
+
+  const projects = readMdFiles(path.join(ROOT, '_projects'));
+  for (const project of projects) {
+    if (project.slug === 'job-card-system') continue; // template, already listed
+    const entry = { loc: `/projects/${project.slug}.html` };
+    const lastmod = normalizeDate(project.data.date);
+    if (lastmod) entry.lastmod = lastmod;
+    urls.push(entry);
+  }
+
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'];
+  let listed = 0;
+  let skipped = 0;
+  for (const u of urls) {
+    if (!urlExistsOnDisk(u.loc)) {
+      console.log(`[Step I] Skipping sitemap URL (no file on disk): ${u.loc}`);
+      skipped++;
+      continue;
+    }
+    lines.push('  <url>');
+    lines.push(`    <loc>${escapeXml(SITE_ORIGIN + u.loc)}</loc>`);
+    if (u.lastmod) lines.push(`    <lastmod>${u.lastmod}</lastmod>`);
+    if (u.priority) lines.push(`    <priority>${u.priority}</priority>`);
+    lines.push('  </url>');
+    listed++;
+  }
+  lines.push('</urlset>');
+
+  writeFile(path.join(ROOT, 'sitemap.xml'), lines.join('\n') + '\n');
+  console.log(`[Step I] Wrote sitemap.xml with ${listed} URL(s) (${skipped} skipped, not on disk).`);
+}
+
+// ---------------------------------------------------------------------------
+// Step J — RSS 2.0 feed generation
+// ---------------------------------------------------------------------------
+
+// RFC 822 date from a YYYY-MM-DD string, e.g. "Wed, 02 Dec 2026 00:00:00 +0000".
+function toRfc822(dateStr) {
+  const d = normalizeDate(dateStr);
+  if (!d) return '';
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dt = new Date(`${d}T00:00:00Z`);
+  return `${days[dt.getUTCDay()]}, ${String(dt.getUTCDate()).padStart(2, '0')} ${months[dt.getUTCMonth()]} ${dt.getUTCFullYear()} 00:00:00 +0000`;
+}
+
+function runStepJ() {
+  const settingsText = readFile(path.join(ROOT, '_data', 'settings.yml'));
+  let description = '';
+  if (settingsText) {
+    const settings = parseSettingsYml(settingsText);
+    description = settings.hero_subtitle || '';
+  } else {
+    console.log('[Step J] settings.yml not found, using empty channel description.');
+  }
+
+  const posts = readMdFiles(path.join(ROOT, '_posts'));
+  posts.sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')));
+
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0">',
+    '  <channel>',
+    `    <title>${escapeXml('Hysterical')}</title>`,
+    `    <link>${SITE_ORIGIN}/</link>`,
+    `    <description>${escapeXml(description)}</description>`];
+
+  for (const post of posts) {
+    const url = `${SITE_ORIGIN}/blog/${post.slug}.html`;
+    const pubDate = toRfc822(post.data.date);
+    lines.push('    <item>');
+    lines.push(`      <title>${escapeXml(post.data.title || post.slug)}</title>`);
+    lines.push(`      <link>${escapeXml(url)}</link>`);
+    if (pubDate) lines.push(`      <pubDate>${pubDate}</pubDate>`);
+    lines.push(`      <guid>${escapeXml(url)}</guid>`);
+    lines.push(`      <description>${escapeXml(post.data.summary || '')}</description>`);
+    lines.push('    </item>');
+  }
+  lines.push('  </channel>');
+  lines.push('</rss>');
+
+  writeFile(path.join(ROOT, 'feed.xml'), lines.join('\n') + '\n');
+  console.log(`[Step J] Wrote feed.xml with ${posts.length} item(s).`);
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -1398,6 +1573,20 @@ try {
   runStepH();
 } catch (err) {
   console.error('[Step H] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepI();
+} catch (err) {
+  console.error('[Step I] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepJ();
+} catch (err) {
+  console.error('[Step J] Error:', err.message);
   process.exit(1);
 }
 
