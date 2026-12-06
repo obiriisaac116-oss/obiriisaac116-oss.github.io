@@ -46,6 +46,7 @@ what_i_learned: >-
 
 
   Most importantly, I gained experience working with real survey data, identifying patterns, handling missing values, and communicating findings through visual representations.
+live_url: ""
 code_url: https://github.com/obiriisaac116-oss/obiriisaac116-oss.github.io
 featured: true
 ---
