@@ -1,64 +1,45 @@
-## Netlify CMS setup (do before first deploy)
+# Site TODO
 
-- [ ] Push repo to GitHub (if not done): git push -u origin main
-- [ ] Go to https://app.netlify.com → "Add new site" → "Import an existing project" → connect GitHub → select obiriisaac116-oss.github.io
-- [ ] In Netlify dashboard: Site configuration → Identity → Enable Identity
-- [ ] In Identity settings: Registration → set to "Invite only"
-- [ ] In Identity settings: Services → Git Gateway → Enable
-- [ ] Go to Identity tab → Invite users → invite your own email
-- [ ] Accept the invite email → set your password
-- [ ] Visit https://your-site.netlify.app/admin → log in → you now have a CMS dashboard
-- [ ] In Netlify: Site settings → Domain management → add custom domain if desired
+Everything on this list is managed through the **CMS admin panel** (`/admin`) — no HTML editing needed. See CMS-GUIDE.md for how each part works.
 
-# Site content placeholders
+## Content to write (via /admin)
 
-Fill in each item below to personalise your site.
+### Projects — highest value
+- [ ] Add your real data analysis project (title, summary, problem/solution, tags, featured)
+- [ ] Add a cloud infrastructure project
+- [ ] Add a Linux administration project
+- [ ] Fill Live URL / Code URL for each (GitHub repos with READMEs)
+- [ ] Turn on **Featured** for the 2–3 best ones so they appear on the homepage
 
-## Identity
-- [ ] [Data Analyst & Cloud Engineer] — your professional title (e.g. "Data Analyst & Cloud Engineer")
-- [ ] [Takoradi Technical University] — your university or institution name
+### Blog
+- [ ] Finish the "Installing Arch Linux with a Ventoy USB" post
+- [ ] Write a data cleaning post
+- [ ] Write an Apache Superset setup post
 
-## Projects (fill in for all 6 cards on projects.html and 3 on index.html)
-- [ ] [DATA PROJECT] — title and description for your data analysis/visualisation project
-- [ ] [DATA ANALYSIS PROJECT] — title and description
-- [ ] [DATA PIPELINE PROJECT] — title and description
-- [ ] [DASHBOARD PROJECT] — title and description
-- [ ] [CLOUD PROJECT] — title and description for your cloud project
-- [ ] [CLOUD INFRASTRUCTURE PROJECT] — title and description
-- [ ] [LINUX PROJECT] — title and description for your Linux project
-- [ ] [LINUX ADMIN PROJECT] — title and description
-- [ ] [PLACEHOLDER PROJECT] — title, description, and tags for the sixth card
+### Homepage testimonials
+- [ ] Collect a quote from a lecturer, supervisor, or classmate (Pages → Testimonials)
 
-## Stack & tools
-- [ ] [CLOUD PLATFORM] — e.g. AWS, GCP, or Azure
-- [ ] [CLOUD SERVICES] — specific services you use (e.g. EC2, S3, Lambda)
-- [ ] [BI TOOL] — e.g. Power BI, Tableau, Metabase
-- [ ] [SQL DATABASE] — e.g. PostgreSQL, MySQL
-- [ ] [IaC TOOL] — e.g. Terraform, Pulumi
-- [ ] [CONTAINER TOOL] — e.g. Docker, Podman
-- [ ] [OTHER DATA TOOLS] — any other data tools (e.g. dbt, Jupyter)
-- [ ] [OTHER CLOUD TOOLS] — any other cloud tools
+### About page (Pages → About)
+- [ ] Story intro sentence and two story paragraphs
+- [ ] Problems 2 and 3 (challenge + what you did)
+- [ ] People who helped — four names and one line each
+- [ ] Social handles: LinkedIn URL, X, Instagram, YouTube, WhatsApp (Pages → Social)
 
-## Certifications (cv.html)
-- [ ] [CERTIFICATION NAME] #1 — name, issuer, and year
-- [ ] [CERTIFICATION NAME] #2 — name, issuer, and year
-- [ ] [CERTIFICATION NAME] #3 — name, issuer, and year
+### Uses page (Pages → Uses)
+- [ ] [PHONE] — your phone model
+- [ ] [SQL DATABASE], [BI TOOL], [OTHER DATA TOOLS] — your actual data stack
+- [ ] [CLOUD PLATFORM], [IaC TOOL], [CONTAINER TOOL], [OTHER CLOUD TOOLS] — your actual cloud stack
 
-## About page
-- [ ] [WHAT YOU'RE LEARNING] — what you are currently learning
-- [ ] [WHAT YOU'RE BUILDING] — what you are currently building
-- [ ] [WHAT YOU'RE EXPLORING] — what you are currently exploring
+### CV (Pages → CV)
+- [ ] Certifications — add each one as you earn it
+- [ ] Review the seeded summary, education, and experience text
 
-## Blog
-- [ ] [CLOUD / DATA POST PLACEHOLDER] — write or link your cloud or data blog post
+### Site Settings
+- [ ] Review hero title/subtitle and your title — currently "Data Engineer"
+- [ ] Reply timeframe — currently "24hrs" (consider "within 24 hours")
 
-## CV
-- [ ] Professional summary (2–3 sentences)
-- [BTECH IT (Data Analysis and Management) ] Programme / degree name
-- [ 4] Study years
-- [ obiriisaac116@gmail.com] Email address
-- [+233592342667 ] Phone number
-- [English] Languages spoken
+## Non-CMS tasks (terminal / GitHub)
 
-## Uses page
-- [+233592342667 ] [PHONE] — your phone model
+- [ ] CV PDF — save as `assets/cv/Hysterical-CV.pdf` (Download CV button 404s until then)
+- [ ] GitHub profile — pin 3–4 repos, write READMEs
+- [ ] Certifications in progress (Google Data Analytics / AWS Cloud Practitioner)

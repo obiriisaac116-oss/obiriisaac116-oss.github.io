@@ -385,6 +385,11 @@ function readMdFiles(dir) {
       continue;
     }
     const slug = filename.replace(/\.md$/, '');
+    const isDraft = parsed.data.draft === true || parsed.data.draft === 'true';
+    if (isDraft) {
+      console.log(`[Info] Skipping draft: ${filename}`);
+      continue;
+    }
     results.push({ slug, filename, data: parsed.data, body: parsed.body });
   }
   return results;

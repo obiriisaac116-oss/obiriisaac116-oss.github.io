@@ -14,7 +14,16 @@ collections:
     fields:
       - { label: "Title", name: "title", widget: "string", required: true }
       - { label: "Date", name: "date", widget: "datetime", required: true }
-      - { label: "Topic", name: "topic", widget: "string", required: true, hint: "Category chip e.g. Linux, Data, Cloud" }
+      - { label: "Draft", name: "draft", widget: "boolean", default: false, required: false, hint: "Draft posts are hidden from the live site" }
+      - label: "Topic"
+        name: "topic"
+        widget: "select"
+        required: true
+        options:
+          - { label: "Linux (terminal thumbnail)", value: "Linux" }
+          - { label: "Data (bar chart thumbnail)", value: "Data" }
+          - { label: "Cloud (node diagram thumbnail)", value: "Cloud" }
+          - { label: "Tools (line graph thumbnail)", value: "Tools" }
       - { label: "Summary", name: "summary", widget: "string", required: true, hint: "One-sentence description shown on the card" }
       - label: "Thumbnail Tint"
         name: "thumbnail_tint"
@@ -34,7 +43,11 @@ collections:
       - label: "Type"
         name: "type"
         widget: "select"
-        options: ["Data", "Cloud", "Linux", "Other"]
+        options:
+          - { label: "Data (bar chart thumbnail)", value: "Data" }
+          - { label: "Cloud (node diagram thumbnail)", value: "Cloud" }
+          - { label: "Linux (terminal thumbnail)", value: "Linux" }
+          - { label: "Other (line graph thumbnail)", value: "Other" }
       - { label: "Tags", name: "tags", widget: "list", hint: "Tech tags shown on card" }
       - label: "Thumbnail Tint"
         name: "thumbnail_tint"
