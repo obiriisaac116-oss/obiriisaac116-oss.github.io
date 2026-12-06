@@ -141,3 +141,46 @@ collections:
                 fields:
                   - { label: "Name", name: "name", widget: "string" }
                   - { label: "Description", name: "description", widget: "text" }
+      - file: "_data/cv.yml"
+        name: "cv"
+        label: "CV"
+        fields:
+          - { label: "Summary", name: "summary", widget: "text", hint: "2–3 sentence professional summary" }
+          - label: "Education"
+            name: "education"
+            widget: "list"
+            hint: "Leave school empty to hide the entry"
+            fields:
+              - { label: "School", name: "school", widget: "string" }
+              - { label: "Programme", name: "programme", widget: "string" }
+              - { label: "Years", name: "years", widget: "string" }
+              - { label: "Coursework", name: "coursework", widget: "text" }
+          - label: "Experience"
+            name: "experience"
+            widget: "list"
+            hint: "Leave role empty to hide the entry"
+            fields:
+              - { label: "Role", name: "role", widget: "string" }
+              - { label: "Period", name: "period", widget: "string" }
+              - { label: "Organisation", name: "org", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+          - label: "Selected projects"
+            name: "projects"
+            widget: "list"
+            hint: "Leave name empty to hide the entry"
+            fields:
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Description", name: "description", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
+          - label: "Languages"
+            name: "languages"
+            widget: "list"
+            field: { label: "Language", name: "language", widget: "string" }
+          - label: "Certifications"
+            name: "certs"
+            widget: "list"
+            hint: "Leave name empty to hide the entry"
+            fields:
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Issuer", name: "issuer", widget: "string" }
+              - { label: "Year", name: "year", widget: "string" }

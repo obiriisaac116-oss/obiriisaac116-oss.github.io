@@ -1212,6 +1212,129 @@ function runStepG() {
 }
 
 // ---------------------------------------------------------------------------
+// Step H — CV page (from _data/cv.yml)
+// ---------------------------------------------------------------------------
+
+function renderCvYears(years) {
+  const y = String(years || '').trim();
+  if (y === '') return '';
+  return /^\d+$/.test(y) ? `${y} years` : y;
+}
+
+function runStepH() {
+  const cvText = readFile(path.join(ROOT, '_data', 'cv.yml'));
+  if (!cvText) {
+    console.log('[Step H] _data/cv.yml not found, skipping CV injection.');
+    return;
+  }
+
+  const cv = parseStructuredYml(cvText);
+  const cvPath = path.join(ROOT, 'cv.html');
+  let html = readFile(cvPath);
+  if (!html) {
+    console.log('[Step H] cv.html not found, skipping.');
+    return;
+  }
+
+  // 1. Summary
+  const summary = String(cv.summary || '').trim();
+  html = injectZone(html, '<!-- CV-SUMMARY-START -->', '<!-- CV-SUMMARY-END -->',
+    `          <p>${escapeHtml(summary)}</p>`);
+
+  // 2. Education (skip entries without a school)
+  const education = (Array.isArray(cv.education) ? cv.education : [])
+    .filter(e => e.school && String(e.school).trim() !== '');
+  const educationHtml = education.map(e => {
+    const lines = [
+      `          <div class="cv-entry">`,
+      `            <strong>${escapeHtml(e.school)}</strong>`
+    ];
+    if (e.programme && String(e.programme).trim() !== '') {
+      lines.push(`            <span class="text-muted">${escapeHtml(e.programme)}</span>`);
+    }
+    const years = renderCvYears(e.years);
+    if (years) {
+      lines.push(`            <span class="text-muted">${escapeHtml(years)}</span>`);
+    }
+    if (e.coursework && String(e.coursework).trim() !== '') {
+      lines.push(`            <p>Coursework: ${escapeHtml(e.coursework)}</p>`);
+    }
+    lines.push(`          </div>`);
+    return lines.join('\n');
+  }).join('\n');
+  html = injectZone(html, '<!-- CV-EDUCATION-START -->', '<!-- CV-EDUCATION-END -->',
+    educationHtml || '          <!-- no education entries yet -->');
+
+  // 3. Experience (skip entries without a role)
+  const experience = (Array.isArray(cv.experience) ? cv.experience : [])
+    .filter(x => x.role && String(x.role).trim() !== '');
+  const experienceHtml = experience.map(x => {
+    const period = [x.period, x.org]
+      .map(v => String(v || '').trim())
+      .filter(Boolean)
+      .join(' · ');
+    const lines = [
+      `          <div class="cv-entry">`,
+      `            <strong>${escapeHtml(x.role)}</strong>`
+    ];
+    if (period) {
+      lines.push(`            <span class="text-muted">${escapeHtml(period)}</span>`);
+    }
+    if (x.description && String(x.description).trim() !== '') {
+      lines.push(`            <p>${escapeHtml(x.description)}</p>`);
+    }
+    lines.push(`          </div>`);
+    return lines.join('\n');
+  }).join('\n');
+  html = injectZone(html, '<!-- CV-EXPERIENCE-START -->', '<!-- CV-EXPERIENCE-END -->',
+    experienceHtml || '          <!-- no experience entries yet -->');
+
+  // 4. Selected projects (skip entries without a name)
+  const projects = (Array.isArray(cv.projects) ? cv.projects : [])
+    .filter(p => p.name && String(p.name).trim() !== '');
+  const projectsHtml = projects.map(p => {
+    const href = String(p.url || '#').trim() || '#';
+    let li = `            <li><a href="${escapeHtml(href)}">${escapeHtml(p.name)}</a>`;
+    if (p.description && String(p.description).trim() !== '') {
+      li += ` — ${escapeHtml(p.description)}`;
+    }
+    li += `</li>`;
+    return li;
+  }).join('\n');
+  html = injectZone(html, '<!-- CV-PROJECTS-START -->', '<!-- CV-PROJECTS-END -->',
+    projectsHtml || '            <!-- no projects yet -->');
+
+  // 5. Languages (comma-joined scalar list)
+  const languages = (Array.isArray(cv.languages) ? cv.languages : [])
+    .map(l => String(l || '').trim())
+    .filter(Boolean)
+    .join(', ');
+  html = injectZone(html, '<!-- CV-LANGUAGES-START -->', '<!-- CV-LANGUAGES-END -->',
+    `          <p>${escapeHtml(languages)}</p>`);
+
+  // 6. Certifications (skip entries without a name)
+  const certs = (Array.isArray(cv.certs) ? cv.certs : [])
+    .filter(c => c.name && String(c.name).trim() !== '');
+  const certsHtml = certs.map(c => {
+    const issuerYear = [c.issuer, c.year]
+      .map(v => String(v || '').trim())
+      .filter(Boolean)
+      .join(', ');
+    let li = `            <li>${escapeHtml(c.name)}`;
+    if (issuerYear) {
+      li += ` — ${escapeHtml(issuerYear)}`;
+    }
+    li += `</li>`;
+    return li;
+  }).join('\n');
+  html = injectZone(html, '<!-- CV-CERTS-START -->', '<!-- CV-CERTS-END -->',
+    certsHtml || '            <!-- no certifications yet -->');
+
+  writeFile(cvPath, html);
+  console.log('[Step H] Injected CV zones into cv.html');
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -1263,6 +1386,13 @@ try {
   runStepG();
 } catch (err) {
   console.error('[Step G] Error:', err.message);
+  process.exit(1);
+}
+
+try {
+  runStepH();
+} catch (err) {
+  console.error('[Step H] Error:', err.message);
   process.exit(1);
 }
 
