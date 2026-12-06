@@ -1,8 +1,6 @@
 ---
 title: "Music While Studying: Student Habits & Productivity Analysis"
-summary: An exploratory data analysis project investigating how music influences
-  students' concentration, productivity, and learning experiences using survey
-  data and interactive visualizations.
+summary: "An exploratory data analysis project investigating how music influences students' concentration, productivity, and learning experiences using survey data and interactive visualizations."
 year: "2026"
 type: Data
 tags:
@@ -47,6 +45,6 @@ what_i_learned: >-
 
   Most importantly, I gained experience working with real survey data, identifying patterns, handling missing values, and communicating findings through visual representations.
 live_url: ""
-code_url: https://github.com/obiriisaac116-oss/obiriisaac116-oss.github.io
+code_url: ""
 featured: true
 ---
