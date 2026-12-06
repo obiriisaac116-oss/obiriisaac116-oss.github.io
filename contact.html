@@ -30,6 +30,8 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
 <nav class="nav" role="navigation" aria-label="Main navigation">
   <div class="nav__inner container">
     <a href="index.html" class="nav__logo">Hysterical</a>
@@ -65,7 +67,7 @@
   </div>
 </div>
 
-<main>
+<main id="main-content">
 
   <div class="contact-layout container">
 
@@ -74,10 +76,10 @@
       <h1>Let's talk</h1>
 
       <div class="chip-row" id="topicChips" role="group" aria-label="Topic">
-        <button type="button" class="chip active" data-topic="Project">Project</button>
-        <button type="button" class="chip" data-topic="Internship">Internship</button>
-        <button type="button" class="chip" data-topic="Collaboration">Collaboration</button>
-        <button type="button" class="chip" data-topic="Just saying hi">Just saying hi</button>
+        <button type="button" class="chip active" data-topic="Project" aria-pressed="true">Project</button>
+        <button type="button" class="chip" data-topic="Internship" aria-pressed="false">Internship</button>
+        <button type="button" class="chip" data-topic="Collaboration" aria-pressed="false">Collaboration</button>
+        <button type="button" class="chip" data-topic="Just saying hi" aria-pressed="false">Just saying hi</button>
       </div>
 
       <form id="contactForm" action="https://formspree.io/f/mdegqdnp" method="POST" novalidate>
@@ -112,7 +114,7 @@
 
       <div class="card contact-info-card">
         <strong>WhatsApp</strong>
-        <a href="#">+233592342667</a>
+        <a href="https://wa.me/233592342667?text=Hi%20Isaac%2C%20I%20saw%20your%20website" target="_blank" rel="noopener">+233592342667</a>
       </div>
 
       <div class="card contact-info-card">
@@ -126,7 +128,7 @@
           <!-- CONTACT-SOCIAL-START -->
           <a href="https://github.com/obiriisaac116-oss" target="_blank" rel="noopener">GitHub</a>
           <a href="https://www.linkedin.com/in/isaac-obiri-a1a8293ab?trk=contact-info" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="https://wa.me/233592342667" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="https://wa.me/233592342667?text=Hi%20Isaac%2C%20I%20saw%20your%20website" target="_blank" rel="noopener">WhatsApp</a>
 <!-- CONTACT-SOCIAL-END -->
         </div>
       </div>

@@ -31,6 +31,8 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
 <nav class="nav" role="navigation" aria-label="Main navigation">
   <div class="nav__inner container">
     <a href="index.html" class="nav__logo">Hysterical</a>
@@ -66,7 +68,7 @@
   </div>
 </div>
 
-<main>
+<main id="main-content">
 
   <div class="page-header container reveal">
     <h1>What I'm learning</h1>
@@ -79,6 +81,10 @@
     <button class="chip" data-filter="data">Data</button>
     <button class="chip" data-filter="cloud">Cloud</button>
     <button class="chip" data-filter="tools">Tools</button>
+  </div>
+
+  <div class="container reveal" style="margin-block:16px;">
+    <input type="search" id="blogSearch" placeholder="Search posts…" aria-label="Search posts" autocomplete="off" style="min-height:44px; width:100%; max-width:420px;">
   </div>
 
   <!-- Featured post -->

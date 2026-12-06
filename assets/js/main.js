@@ -82,22 +82,71 @@ if (menu) {
   });
 })();
 
-/* 5. Filter chips (Projects + Blog pages) */
-document.querySelectorAll('.chip[data-filter]').forEach(function (chip) {
-  chip.addEventListener('click', function () {
-    var parent = chip.closest('.chip-row');
-    if (!parent) return;
-    parent.querySelectorAll('.chip').forEach(function (c) {
-      c.classList.remove('active');
+/* 5. Filter chips (Projects + Blog pages) + blog search */
+function applyBlogFilters() {
+  var grid = document.getElementById('postGrid');
+  if (!grid) return;
+  var activeChip = document.querySelector('#blogFilters .chip.active');
+  var filter = activeChip ? activeChip.dataset.filter : 'all';
+  var searchEl = document.getElementById('blogSearch');
+  var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  grid.querySelectorAll('.post-card').forEach(function (card) {
+    var cats = card.dataset.category || '';
+    var matchFilter = filter === 'all' || cats.split(' ').includes(filter);
+    var matchQuery = q === '' || (card.textContent + ' ' + cats).toLowerCase().includes(q);
+    card.hidden = !(matchFilter && matchQuery);
+  });
+}
+
+var postGridEl = document.getElementById('postGrid');
+if (postGridEl) {
+  if (String(postGridEl.dataset.postsCount || '') === '0') {
+    ['blogSearch', 'blogFilters', 'loadMorePosts'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
     });
-    chip.classList.add('active');
-    var filter = chip.dataset.filter;
-    /* Search the whole page for filterable cards */
-    document.querySelectorAll('[data-category]').forEach(function (card) {
-      var cats = card.dataset.category || '';
-      card.hidden = filter !== 'all' && !cats.split(' ').includes(filter);
+  }
+  document.querySelectorAll('#blogFilters .chip[data-filter]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('#blogFilters .chip').forEach(function (c) {
+        c.classList.remove('active');
+      });
+      chip.classList.add('active');
+      applyBlogFilters();
     });
   });
+  var blogSearch = document.getElementById('blogSearch');
+  if (blogSearch) blogSearch.addEventListener('input', applyBlogFilters);
+}
+
+/* Chips on pages without #postGrid (Projects page, etc.) */
+if (!document.getElementById('postGrid')) {
+  document.querySelectorAll('.chip[data-filter]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var parent = chip.closest('.chip-row');
+      if (!parent) return;
+      parent.querySelectorAll('.chip').forEach(function (c) {
+        c.classList.remove('active');
+      });
+      chip.classList.add('active');
+      var filter = chip.dataset.filter;
+      /* Search the whole page for filterable cards */
+      document.querySelectorAll('[data-category]').forEach(function (card) {
+        var cats = card.dataset.category || '';
+        card.hidden = filter !== 'all' && !cats.split(' ').includes(filter);
+      });
+    });
+  });
+}
+
+/* 5b. 'd' keyboard theme shortcut */
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    var active = document.activeElement;
+    var tag = active ? active.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+    applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  }
 });
 
 /* 6. Live search (Study tools) */
@@ -156,8 +205,10 @@ if (topicChips) {
     chip.addEventListener('click', function () {
       topicChips.querySelectorAll('.chip').forEach(function (c) {
         c.classList.remove('active');
+        c.setAttribute('aria-pressed', 'false');
       });
       chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
       if (topicInput) topicInput.value = chip.dataset.topic;
     });
   });
