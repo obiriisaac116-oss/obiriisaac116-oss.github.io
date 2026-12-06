@@ -238,7 +238,7 @@ function applySettings(html, settings) {
   html = injectSetting(html, 'currently_building', '[WHAT YOU\'RE BUILDING]', settings.currently_building || '');
   html = injectSetting(html, 'currently_exploring', '[WHAT YOU\'RE EXPLORING]', settings.currently_exploring || '');
   html = injectSetting(html, 'timeframe', '[TIMEFRAME]', settings.timeframe || '');
-  html = injectSetting(html, 'hero_title', 'Hi, I\'m Hysterical.<br>I work with data, cloud, and Linux.', settings.hero_title || '');
+  html = injectSetting(html, 'hero_title', 'Hi, I\'m Isaac Obiri.<br>I work with data, cloud, and Linux.', settings.hero_title || '');
   html = injectSetting(html, 'hero_subtitle', 'Data analyst, cloud engineer, and Linux administrator. I turn raw data into decisions, build infrastructure that scales, and keep systems running.', settings.hero_subtitle || '');
 
   // LinkedIn link — also idempotent via markers
@@ -827,15 +827,15 @@ function runStepD() {
     const tint = d.thumbnail_tint || 'teal';
     const bodyHtml = markdownToHtml(post.body);
     const tocHtml = generateToc(bodyHtml);
-    const encodedUrl = encodeURIComponent(`https://obiriisaac116-oss.github.io/blog/${post.slug}.html`);
+    const encodedUrl = encodeURIComponent(`${SITE_ORIGIN}/blog/${post.slug}.html`);
     const encodedTitle = encodeURIComponent(title);
 
     let page = template;
 
     // 1. Title tag
     page = page.replace(
-      '<title>Installing Arch Linux with a Ventoy USB | Hysterical</title>',
-      `<title>${title} | Hysterical</title>`
+      '<title>Installing Arch Linux with a Ventoy USB | Isaac Obiri</title>',
+      `<title>${title} | Isaac Obiri</title>`
     );
 
     // 2. Meta description
@@ -855,7 +855,7 @@ function runStepD() {
     // 3. og:title
     page = page.replace(
       /(<meta property="og:title" content=")[^"]*(")/,
-      `$1${title} | Hysterical$2`
+      `$1${title} | Isaac Obiri$2`
     );
 
     // 4. og:description
@@ -900,21 +900,21 @@ function runStepD() {
     // 11. Share links
     page = page.replace(
       /href="https:\/\/wa\.me\/\?text=[^"]*"/,
-      `href="https://wa.me/?text=${encodedTitle}%20https://obiriisaac116-oss.github.io/blog/${post.slug}.html"`
+      `href="https://wa.me/?text=${encodedTitle}%20${SITE_ORIGIN}/blog/${post.slug}.html"`
     );
     page = page.replace(
       /href="https:\/\/x\.com\/intent\/tweet\?[^"]*"/,
-      `href="https://x.com/intent/tweet?url=https://obiriisaac116-oss.github.io/blog/${post.slug}.html&text=${encodedTitle}"`
+      `href="https://x.com/intent/tweet?url=${SITE_ORIGIN}/blog/${post.slug}.html&text=${encodedTitle}"`
     );
 
     // Update canonical and og:url
     page = page.replace(
       /(<link rel="canonical" href=")[^"]*(")/,
-      `$1https://obiriisaac116-oss.github.io/blog/${post.slug}.html$2`
+      `$1${SITE_ORIGIN}/blog/${post.slug}.html$2`
     );
     page = page.replace(
       /(<meta property="og:url" content=")[^"]*(")/,
-      `$1https://obiriisaac116-oss.github.io/blog/${post.slug}.html$2`
+      `$1${SITE_ORIGIN}/blog/${post.slug}.html$2`
     );
 
     // Update tint + shape in cover panel (regex tolerant of the new
@@ -1027,14 +1027,14 @@ function runStepE() {
 
     // 1. Title
     page = page.replace(
-      '<title>Job Card System | Hysterical</title>',
-      `<title>${title} | Hysterical</title>`
+      '<title>Job Card System | Isaac Obiri</title>',
+      `<title>${title} | Isaac Obiri</title>`
     );
 
     // 2. og:title
     page = page.replace(
       /(<meta property="og:title" content=")[^"]*(")/,
-      `$1${title} | Hysterical$2`
+      `$1${title} | Isaac Obiri$2`
     );
 
     // 3. Meta description
@@ -1537,8 +1537,8 @@ function runStepH() {
 // Step I — Sitemap generation
 // ---------------------------------------------------------------------------
 
-const SITE_ORIGIN = 'https://obiriisaac116-oss.github.io';
-const RSS_LINK_TAG = '<link rel="alternate" type="application/rss+xml" title="Hysterical" href="' + SITE_ORIGIN + '/feed.xml">';
+const SITE_ORIGIN = 'https://isaacobiri.pages.dev';
+const RSS_LINK_TAG = '<link rel="alternate" type="application/rss+xml" title="Isaac Obiri" href="' + SITE_ORIGIN + '/feed.xml">';
 
 function escapeXml(str) {
   return String(str)
@@ -1686,7 +1686,7 @@ function runStepJ() {
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0">',
     '  <channel>',
-    `    <title>${escapeXml('Hysterical')}</title>`,
+    `    <title>${escapeXml('Isaac Obiri')}</title>`,
     `    <link>${SITE_ORIGIN}/</link>`,
     `    <description>${escapeXml(description)}</description>`];
 

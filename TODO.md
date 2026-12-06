@@ -1,45 +1,37 @@
-# Site TODO
+# TODO
 
-Everything on this list is managed through the **CMS admin panel** (`/admin`) — no HTML editing needed. See CMS-GUIDE.md for how each part works.
+## Blocking
+- Upload CV PDF to `assets/cv/` and update the Download PDF button href in `cv.html` from `#` to the actual file path. Also update the Download CV button in `index.html` hero from `#` to the new path.
 
-## Content to write (via /admin)
+## When ready
+- Re-enable testimonials: remove the `TESTIMONIALS-HIDDEN` comment block in `index.html` and replace it with a `<section>` block containing your real quotes.
+- Update `admin/config.yml` `base_url` if Render assigns a different URL than `https://isaac-cms-oauth.onrender.com`.
+- Mark new placeholder projects as `featured: false` → `true` in `/admin` once real details are added.
 
-### Projects — highest value
-- [ ] Add your real data analysis project (title, summary, problem/solution, tags, featured)
-- [ ] Add a cloud infrastructure project
-- [ ] Add a Linux administration project
-- [ ] Fill Live URL / Code URL for each (GitHub repos with READMEs)
-- [ ] Turn on **Featured** for the 2–3 best ones so they appear on the homepage
+## Content to fill in via /admin
+
+### Projects
+- Fill in real details for: Database Design & ERD, Booking & Management System, Multi-Service Marketplace
+- Add Live URL / Code URL for each project
+- Turn on **Featured** for 2–3 best projects so they appear on the homepage
 
 ### Blog
-- [ ] Finish the "Installing Arch Linux with a Ventoy USB" post
-- [ ] Write a data cleaning post
-- [ ] Write an Apache Superset setup post
+- Finish the "Installing Arch Linux with a Ventoy USB" post
+- Write a data cleaning post
+- Write an Apache Superset setup post
 
 ### Homepage testimonials
-- [ ] Collect a quote from a lecturer, supervisor, or classmate (Pages → Testimonials)
+- Collect a quote from a lecturer, supervisor, or classmate (Pages → Testimonials)
 
 ### About page (Pages → About)
-- [ ] Story intro sentence and two story paragraphs
-- [ ] Problems 2 and 3 (challenge + what you did)
-- [ ] People who helped — four names and one line each
-- [ ] Social handles: LinkedIn URL, X, Instagram, YouTube, WhatsApp (Pages → Social)
+- Story paragraphs
+- Problems section
+- People who helped
 
-### Uses page (Pages → Uses)
-- [ ] [PHONE] — your phone model
-- [ ] [SQL DATABASE], [BI TOOL], [OTHER DATA TOOLS] — your actual data stack
-- [ ] [CLOUD PLATFORM], [IaC TOOL], [CONTAINER TOOL], [OTHER CLOUD TOOLS] — your actual cloud stack
+### Uses page
+- Phone model
+- Full data and cloud tool stack
 
-### CV (Pages → CV)
-- [ ] Certifications — add each one as you earn it
-- [ ] Review the seeded summary, education, and experience text
-
-### Site Settings
-- [ ] Review hero title/subtitle and your title — currently "Data Engineer"
-- [ ] Reply timeframe — currently "24hrs" (consider "within 24 hours")
-
-## Non-CMS tasks (terminal / GitHub)
-
-- [ ] CV PDF — save as `assets/cv/Hysterical-CV.pdf` (Download CV button 404s until then)
-- [ ] GitHub profile — pin 3–4 repos, write READMEs
-- [ ] Certifications in progress (Google Data Analytics / AWS Cloud Practitioner)
+### CV
+- Certifications (add as earned)
+- Cloud platform and BI tool pills
